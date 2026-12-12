@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
 import android.widget.TextView;
+import androidx.appcompat.widget.SearchView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -29,6 +30,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private final List<Song> songs = new ArrayList<>();
+    private final List<Song> allSongs = new ArrayList<>();
     private final List<PlaylistStore.Playlist> playlists = new ArrayList<>();
     private PlayerBar bar;
     private SongAdapter songAdapter;
@@ -61,6 +63,18 @@ public class MainActivity extends AppCompatActivity {
         plList = findViewById(R.id.playlistList);
         empty = findViewById(R.id.empty);
         fab = findViewById(R.id.fabNew);
+        SearchView songSearch = findViewById(R.id.songSearch);
+        songSearch.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override public boolean onQueryTextSubmit(String query) {
+                applySongFilter(query);
+                songSearch.clearFocus();
+                return true;
+            }
+            @Override public boolean onQueryTextChange(String newText) {
+                applySongFilter(newText);
+                return true;
+            }
+        });
         findViewById(R.id.btnSync).setOnClickListener(v -> startActivity(new Intent(this, SyncActivity.class)));
 
         bar = new PlayerBar(this, id -> songAdapter.setCurrent(id));
@@ -162,13 +176,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadSongs() {
-        songs.clear();
-        songs.addAll(Library.load(this));
-        songs.sort((a, b) -> {
+        allSongs.clear();
+        allSongs.addAll(Library.load(this));
+        allSongs.sort((a, b) -> {
             int recent = Long.compare(b.syncedAt, a.syncedAt);
             return recent != 0 ? recent : String.CASE_INSENSITIVE_ORDER.compare(
                     String.valueOf(a.title), String.valueOf(b.title));
         });
+        applySongFilter(((SearchView) findViewById(R.id.songSearch)).getQuery().toString());
+    }
+
+    private void applySongFilter(String query) {
+        String filter = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        songs.clear();
+        for (Song song : allSongs) {
+            if (filter.isEmpty()
+                    || String.valueOf(song.title).toLowerCase(java.util.Locale.ROOT).contains(filter)
+                    || String.valueOf(song.artist).toLowerCase(java.util.Locale.ROOT).contains(filter)
+                    || String.valueOf(song.fileName).toLowerCase(java.util.Locale.ROOT).contains(filter)) {
+                songs.add(song);
+            }
+        }
         songAdapter.notifyDataSetChanged();
         updateVisibility();
     }
@@ -183,12 +211,17 @@ public class MainActivity extends AppCompatActivity {
     private void updateVisibility() {
         songList.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
         plList.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.songSearch).setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
         fab.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
         boolean noItems = tab == 0 ? songs.isEmpty() : playlists.isEmpty();
         empty.setVisibility(noItems ? View.VISIBLE : View.GONE);
-        empty.setText(tab == 0
-                ? "Keine Songs gefunden.\nLege MP3-Dateien auf das Handy und erlaube den Zugriff auf Audiodateien."
-                : "Noch keine Playlists.\nTippe unten auf „Neue Playlist“.");
+        if (tab == 0) {
+            empty.setText(allSongs.isEmpty()
+                    ? "Keine Songs gefunden.\nLege MP3-Dateien auf das Handy und erlaube den Zugriff auf Audiodateien."
+                    : "Keine passenden Songs gefunden.");
+        } else {
+            empty.setText("Noch keine Playlists.\nTippe unten auf „Neue Playlist“.");
+        }
     }
 
     private class PlaylistAdapter extends RecyclerView.Adapter<SongAdapter.VH> {

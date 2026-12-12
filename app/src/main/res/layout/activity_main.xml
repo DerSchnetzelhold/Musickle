@@ -18,6 +18,10 @@
         <com.google.android.material.tabs.TabItem android:text="Songs" android:layout_width="wrap_content" android:layout_height="wrap_content" />
         <com.google.android.material.tabs.TabItem android:text="Playlists" android:layout_width="wrap_content" android:layout_height="wrap_content" />
     </com.google.android.material.tabs.TabLayout>
+    <androidx.appcompat.widget.SearchView android:id="@+id/songSearch"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+        android:iconifiedByDefault="false" android:queryHint="Songs suchen" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/songList"
             android:layout_width="match_parent" android:layout_height="match_parent" />

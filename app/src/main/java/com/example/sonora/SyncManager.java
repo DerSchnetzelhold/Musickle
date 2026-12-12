@@ -285,7 +285,7 @@ public class SyncManager {
 
             // ---------- 2) Playlists aus dem Cloud-Ordner einmischen ----------
             PlaylistStore store = new PlaylistStore(app);
-            playlistsDownChanged = mergePlaylists(remotePl, newNames, byName, store);
+            playlistsDownChanged = mergePlaylists(remotePl, byName, store);
 
             // ---------- 3) Upload: Songs, die im Cloud-Ordner fehlen ----------
             Set<Long> inPlaylists = new HashSet<>();
@@ -399,21 +399,24 @@ public class SyncManager {
             return null;
         }
 
-        /**
-         * Playlists aus dem Cloud-Ordner einmischen: unbekannte Playlists werden angelegt, fehlende Songs hinten
-         * angefügt. Die lokale Reihenfolge bleibt erhalten. Neu geladene Songs ohne Playlist landen in "Drive Sync".
-         */
-        boolean mergePlaylists(String remoteText, List<String> newNames, Map<String, Song> byName,
-                               PlaylistStore store) throws JSONException {
+        /** Playlists aus dem Cloud-Ordner einmischen; die lokale Reihenfolge bleibt erhalten. */
+        boolean mergePlaylists(String remoteText, Map<String, Song> byName, PlaylistStore store)
+                throws JSONException {
             boolean changed = false;
             List<PlaylistStore.Playlist> pls = store.all();
+            if (find(pls, ORPHAN_ID) != null) {
+                store.delete(ORPHAN_ID);
+                pls.removeIf(p -> ORPHAN_ID.equals(p.id));
+                changed = true;
+                log("Automatische Playlist „Drive Sync“ entfernt.");
+            }
             if (remoteText != null) {
                 try {
                     JSONArray arr = new JSONObject(remoteText).optJSONArray("playlists");
                     for (int i = 0; arr != null && i < arr.length(); i++) {
                         JSONObject o = arr.getJSONObject(i);
                         String id = o.optString("id"), name = o.optString("name");
-                        if (id.isEmpty() || name.isEmpty()) continue;
+                        if (id.isEmpty() || name.isEmpty() || ORPHAN_ID.equals(id)) continue;
                         PlaylistStore.Playlist p = find(pls, id);
                         boolean pc = false;
                         if (p == null) {
@@ -432,21 +435,6 @@ public class SyncManager {
                 } catch (JSONException e) {
                     log("playlists.json im Cloud-Ordner ist ungültig und wird ignoriert.");
                 }
-            }
-            Set<Long> used = new HashSet<>();
-            for (PlaylistStore.Playlist p : pls) used.addAll(p.songs);
-            List<Song> orphans = new ArrayList<>();
-            for (String n : newNames) {
-                Song s = byName.get(n);
-                if (s != null && !used.contains(s.id)) orphans.add(s);
-            }
-            if (!orphans.isEmpty()) {
-                PlaylistStore.Playlist g = find(pls, ORPHAN_ID);
-                if (g == null) { g = store.create(ORPHAN_ID, "Drive Sync"); pls.add(g); }
-                for (Song s : orphans) g.songs.add(s.id);
-                store.update(g);
-                changed = true;
-                log(orphans.size() + " neue(r) Song(s) zur Playlist „Drive Sync“ hinzugefügt.");
             }
             return changed;
         }
