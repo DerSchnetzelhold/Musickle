@@ -1,11 +1,28 @@
 package com.example.sonora;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.widget.SearchView;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class Ui {
@@ -21,41 +38,255 @@ public class Ui {
                 .setNegativeButton("Abbrechen", null).show();
     }
 
-    public static void addToPlaylist(Context ctx, long songId) {
+    public static void addToPlaylist(Context ctx, Song song) {
         PlaylistStore store = new PlaylistStore(ctx);
         List<PlaylistStore.Playlist> lists = store.all();
-        List<String> names = new ArrayList<>();
-        for (PlaylistStore.Playlist p : lists) names.add(p.name);
-        names.add("+ Neue Playlist …");
-        new MaterialAlertDialogBuilder(ctx).setTitle("Zu Playlist hinzufügen")
-                .setItems(names.toArray(new String[0]), (d, which) -> {
-                    if (which < lists.size()) {
-                        add(ctx, store, lists.get(which), songId);
-                    } else {
-                        promptName(ctx, "Neue Playlist", "", n -> add(ctx, store, store.create(n), songId));
-                    }
-                }).show();
+        View content = LayoutInflater.from(ctx).inflate(R.layout.dialog_add_to_playlist, null);
+        TextView songTitle = content.findViewById(R.id.dialogSongTitle);
+        LinearLayout playlistContainer = content.findViewById(R.id.dialogPlaylistContainer);
+        songTitle.setText(song.title);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx).setView(content).create();
+
+        if (lists.isEmpty()) {
+            TextView empty = new TextView(ctx);
+            empty.setText("Noch keine Playlists vorhanden.");
+            empty.setTextColor(ContextCompat.getColor(ctx, R.color.text2));
+            empty.setTextSize(14);
+            empty.setGravity(Gravity.CENTER);
+            empty.setPadding(16, dp(ctx, 28), 16, dp(ctx, 28));
+            playlistContainer.addView(empty);
+        } else {
+            for (PlaylistStore.Playlist playlist : lists) {
+                playlistContainer.addView(playlistRow(ctx, playlist, song.id, store, dialog));
+            }
+        }
+
+        content.findViewById(R.id.btnCreatePlaylist).setOnClickListener(v -> {
+            dialog.dismiss();
+            promptName(ctx, "Neue Playlist", "", n -> add(ctx, store, store.create(n), song.id));
+        });
+        dialog.show();
+    }
+
+    private static View playlistRow(Context ctx, PlaylistStore.Playlist playlist, long songId,
+                                    PlaylistStore store, AlertDialog dialog) {
+        boolean alreadyAdded = playlist.songs.contains(songId);
+        LinearLayout row = new LinearLayout(ctx);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(ctx, 8), dp(ctx, 9), dp(ctx, 10), dp(ctx, 9));
+        row.setMinimumHeight(dp(ctx, 64));
+        TypedValue selectableBackground = new TypedValue();
+        if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,
+                selectableBackground, true)) {
+            row.setBackgroundResource(selectableBackground.resourceId);
+        }
+        row.setClickable(true);
+        row.setFocusable(true);
+
+        TextView icon = new TextView(ctx);
+        icon.setText("♫");
+        icon.setTextSize(21);
+        icon.setTextColor(ContextCompat.getColor(ctx, R.color.accent));
+        icon.setGravity(Gravity.CENTER);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(Color.rgb(48, 37, 76));
+        icon.setBackground(circle);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(ctx, 42), dp(ctx, 42)));
+
+        LinearLayout labels = new LinearLayout(ctx);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setPadding(dp(ctx, 14), 0, dp(ctx, 8), 0);
+        TextView name = new TextView(ctx);
+        name.setText(playlist.name);
+        name.setTextColor(ContextCompat.getColor(ctx, R.color.text));
+        name.setTextSize(15);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView detail = new TextView(ctx);
+        detail.setText(alreadyAdded ? "Song bereits enthalten"
+                : playlist.songs.size() + (playlist.songs.size() == 1 ? " Song" : " Songs"));
+        detail.setTextColor(ContextCompat.getColor(ctx, alreadyAdded ? R.color.accent : R.color.text2));
+        detail.setTextSize(12);
+        labels.addView(name);
+        labels.addView(detail);
+        row.addView(labels, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        TextView indicator = new TextView(ctx);
+        indicator.setText(alreadyAdded ? "✓" : "›");
+        indicator.setTextColor(ContextCompat.getColor(ctx, alreadyAdded ? R.color.accent : R.color.text2));
+        indicator.setTextSize(alreadyAdded ? 19 : 26);
+        indicator.setGravity(Gravity.CENTER);
+        row.addView(indicator, new LinearLayout.LayoutParams(dp(ctx, 32), dp(ctx, 42)));
+
+        row.setOnClickListener(v -> {
+            add(ctx, store, playlist, songId);
+            dialog.dismiss();
+        });
+        return row;
     }
 
     private static void add(Context ctx, PlaylistStore store, PlaylistStore.Playlist p, long songId) {
-        if (!p.songs.contains(songId)) { p.songs.add(songId); store.update(p); }
-        Toast.makeText(ctx, "Hinzugefügt: " + p.name, Toast.LENGTH_SHORT).show();
+        if (p.songs.contains(songId)) {
+            Toast.makeText(ctx, "Bereits in „" + p.name + "“ enthalten", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        p.songs.add(songId);
+        store.update(p);
+        Toast.makeText(ctx, "Zu „" + p.name + "“ hinzugefügt", Toast.LENGTH_SHORT).show();
+    }
+
+    private static int dp(Context ctx, int value) {
+        return Math.round(value * ctx.getResources().getDisplayMetrics().density);
     }
 
     /** Mehrfachauswahl aus der Bibliothek (ohne bereits enthaltene Songs). */
     public static void pickSongs(Context ctx, List<Song> library, List<Long> existing, Consumer<List<Song>> onOk) {
         List<Song> candidates = new ArrayList<>();
         for (Song s : library) if (!existing.contains(s.id)) candidates.add(s);
-        String[] labels = new String[candidates.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = candidates.get(i).title + " – " + candidates.get(i).artist;
-        boolean[] checked = new boolean[labels.length];
-        new MaterialAlertDialogBuilder(ctx).setTitle("Songs auswählen")
-                .setMultiChoiceItems(labels, checked, (d, i, c) -> checked[i] = c)
-                .setPositiveButton("Hinzufügen", (d, w) -> {
-                    List<Song> sel = new ArrayList<>();
-                    for (int i = 0; i < checked.length; i++) if (checked[i]) sel.add(candidates.get(i));
-                    onOk.accept(sel);
+        View content = LayoutInflater.from(ctx).inflate(R.layout.dialog_pick_songs, null);
+        SearchView search = content.findViewById(R.id.songPickerSearch);
+        TextView selectionCount = content.findViewById(R.id.songPickerCount);
+        TextView empty = content.findViewById(R.id.songPickerEmpty);
+        LinearLayout rows = content.findViewById(R.id.songPickerRows);
+        ScrollView scroll = content.findViewById(R.id.songPickerScroll);
+        Set<Long> selected = new HashSet<>();
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
+                .setView(content)
+                .setNegativeButton("Abbrechen", null)
+                .setPositiveButton("Hinzufügen (0)", (d, w) -> {
+                    List<Song> chosen = new ArrayList<>();
+                    for (Song song : candidates) if (selected.contains(song.id)) chosen.add(song);
+                    onOk.accept(chosen);
                 })
-                .setNegativeButton("Abbrechen", null).show();
+                .create();
+
+        Runnable render = () -> {
+            String query = search.getQuery().toString().trim().toLowerCase(Locale.ROOT);
+            rows.removeAllViews();
+            int visibleCount = 0;
+            for (Song song : candidates) {
+                if (!query.isEmpty()
+                        && !String.valueOf(song.title).toLowerCase(Locale.ROOT).contains(query)
+                        && !String.valueOf(song.artist).toLowerCase(Locale.ROOT).contains(query)
+                        && !String.valueOf(song.fileName).toLowerCase(Locale.ROOT).contains(query)) {
+                    continue;
+                }
+                rows.addView(songSelectionRow(ctx, song, selected, () -> {
+                    updateSongPickerSelection(dialog, selectionCount, selected.size());
+                }));
+                visibleCount++;
+            }
+            selectionCount.setText(selectionLabel(selected.size()));
+            empty.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
+            scroll.setVisibility(visibleCount == 0 ? View.GONE : View.VISIBLE);
+            if (candidates.isEmpty()) {
+                empty.setText(library.isEmpty()
+                        ? "Deine Musikbibliothek ist noch leer."
+                        : "Alle Songs sind bereits in dieser Playlist.");
+            } else {
+                empty.setText("Keine passenden Songs gefunden.");
+            }
+            if (dialog.isShowing()) {
+                updateSongPickerSelection(dialog, selectionCount, selected.size());
+            }
+        };
+
+        search.setIconifiedByDefault(false);
+        search.setQueryHint("Titel, Interpret oder Datei suchen");
+        search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override public boolean onQueryTextSubmit(String query) {
+                render.run();
+                search.clearFocus();
+                return true;
+            }
+            @Override public boolean onQueryTextChange(String newText) {
+                render.run();
+                return true;
+            }
+        });
+        render.run();
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setText("Hinzufügen (" + selected.size() + ")");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setEnabled(!selected.isEmpty());
+            android.view.Window window = dialog.getWindow();
+            if (window != null) {
+                int width = ctx.getResources().getDisplayMetrics().widthPixels - dp(ctx, 32);
+                window.setLayout(width, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+            }
+        });
+        dialog.show();
+    }
+
+    private static void updateSongPickerSelection(AlertDialog dialog, TextView countView, int count) {
+        countView.setText(selectionLabel(count));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText("Hinzufügen (" + count + ")");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(count > 0);
+    }
+
+    private static String selectionLabel(int count) {
+        return count == 1 ? "1 Song ausgewählt" : count + " Songs ausgewählt";
+    }
+
+    private static View songSelectionRow(Context ctx, Song song, Set<Long> selected, Runnable onChanged) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8));
+        row.setMinimumHeight(dp(ctx, 68));
+        row.setBackgroundResource(R.drawable.bg_card_song);
+        TypedValue selectableBackground = new TypedValue();
+        if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground,
+                selectableBackground, true)) {
+            row.setForeground(ContextCompat.getDrawable(ctx, selectableBackground.resourceId));
+        }
+        row.setClickable(true);
+        row.setFocusable(true);
+
+        TextView icon = new TextView(ctx);
+        icon.setText("♫");
+        icon.setTextSize(20);
+        icon.setTextColor(ContextCompat.getColor(ctx, R.color.text));
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackgroundResource(R.drawable.bg_song_icon);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 44)));
+
+        LinearLayout labels = new LinearLayout(ctx);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        labels.setPadding(dp(ctx, 12), 0, dp(ctx, 6), 0);
+        TextView title = new TextView(ctx);
+        title.setText(song.title);
+        title.setTextColor(ContextCompat.getColor(ctx, R.color.text));
+        title.setTextSize(14);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView artist = new TextView(ctx);
+        artist.setText(song.artist);
+        artist.setTextColor(ContextCompat.getColor(ctx, R.color.text2));
+        artist.setTextSize(12);
+        artist.setSingleLine(true);
+        artist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        labels.addView(title);
+        labels.addView(artist);
+        row.addView(labels, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+        CheckBox checkBox = new CheckBox(ctx);
+        checkBox.setButtonTintList(ContextCompat.getColorStateList(ctx, R.color.accent));
+        checkBox.setChecked(selected.contains(song.id));
+        checkBox.setClickable(false);
+        row.addView(checkBox, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 48)));
+        row.setOnClickListener(v -> {
+            if (selected.contains(song.id)) selected.remove(song.id);
+            else selected.add(song.id);
+            checkBox.setChecked(selected.contains(song.id));
+            onChanged.run();
+        });
+        return row;
     }
 }

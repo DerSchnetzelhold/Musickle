@@ -84,7 +84,7 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onMore(View a, int pos) {
                 PopupMenu m = new PopupMenu(MainActivity.this, a);
                 m.getMenu().add("Zu Playlist hinzufügen");
-                m.setOnMenuItemClickListener(i -> { Ui.addToPlaylist(MainActivity.this, songs.get(pos).id); return true; });
+                m.setOnMenuItemClickListener(i -> { Ui.addToPlaylist(MainActivity.this, songs.get(pos)); return true; });
                 m.show();
             }
             @Override public void onStartDrag(RecyclerView.ViewHolder h) { }

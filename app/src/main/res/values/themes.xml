@@ -1,10 +1,16 @@
 <resources>
     <style name="Theme.Player" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/bg</item>
+        <item name="colorOnPrimary">@color/text</item>
         <item name="colorSurface">@color/surface</item>
+        <item name="colorSecondary">@color/accentBright</item>
+        <item name="colorOnSecondary">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>
