@@ -1,2 +1,180 @@
+<div align="center">
+
+<img src="app/src/main/res/drawable-nodpi/launcher_logo.png" width="120" alt="Sonora logo">
+
 # Sonora
-A modern Android music player for playing and organizing your local music files
+
+**A modern Android music player for playing and organizing your local music files.**
+
+![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Language](https://img.shields.io/badge/language-Java%2017-orange?style=flat-square&logo=openjdk&logoColor=white)
+![Player](https://img.shields.io/badge/player-Media3%20ExoPlayer-8B6CFF?style=flat-square)
+![Internet](https://img.shields.io/badge/internet%20permission-none-success?style=flat-square)
+
+</div>
+
+---
+
+## About
+
+Sonora plays the music that is already on your phone. No streaming, no account,
+no ads. It scans your audio files, lets you build playlists, keeps playing in
+the background and shows a full-screen **audio visualizer** that reacts to your
+music. If you want, it can also sync your songs and playlists between devices
+through a cloud folder such as Google Drive.
+
+> The app's interface is currently in **German**.
+
+## Features
+
+### 🎧 Library & playback
+- Finds all music on your device via Android's media library
+- Live search by title, artist or file name
+- Background playback with notification and lock-screen controls (Media3 `MediaSession`)
+- Pauses automatically when headphones are unplugged
+- Mini player with **shuffle** and **repeat** (off / all / one); your choice is remembered
+
+### 📋 Playlists
+- Create, rename and delete playlists
+- Add songs from the library via the "⋮" menu
+- Reorder songs with drag & drop, remove them with one tap
+- Playback continues through the playlist
+
+### 🌊 Now Playing visualizer
+- Full-screen player with a visualizer design that runs fully offline
+- Title, artist, album and **cover art are read directly from the audio file's tags**
+  (songs without a cover get a generated placeholder)
+- The spectrum reacts to the real audio output using Android's `Visualizer` API
+  (needs the microphone permission, see [Permissions](#permissions)).
+- Screen stays on while the player is open
+
+### ☁️ Cloud sync (optional)
+- Sync songs and playlists with a folder on any storage provider that Android's
+  file picker offers (e.g. Google Drive)
+- Supported formats: `mp3`, `m4a`, `aac`, `flac`, `ogg`, `opus`, `wav`
+- Playlists are stored in a `playlists.json` and reference songs by file name,
+  so they work across devices
+- Optional automatic sync when an internet connection becomes available
+  (at most every 5 minutes)
+- Newly synced songs are highlighted for 7 days
+- Sonora itself never connects to the internet or sees your login. The
+  storage app (e.g. Google Drive) does the transfer
+
+## Privacy
+
+- ✅ **No `INTERNET` permission**, the app cannot access the network itself
+- ✅ The visualizer's web view blocks all network loads and runs from local assets
+- ✅ Your music stays on your device (or in the cloud folder you choose yourself)
+- ✅ The microphone permission is only used for Android's audio analysis.
+  **Sonora does not record anything**
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE` (Android ≤ 12) | Find and play your music |
+| `WRITE_EXTERNAL_STORAGE` (Android ≤ 9) | Save synced songs |
+| `POST_NOTIFICATIONS` | Playback notification (Android 13+) |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keep playing in the background |
+| `RECORD_AUDIO` | Required by Android for the visualizer's audio analysis. Optional |
+| `ACCESS_NETWORK_STATE` | Check whether a connection exists before syncing |
+| `MODIFY_AUDIO_SETTINGS` | Audio session handling |
+
+## Getting started
+
+### Requirements
+
+- [Android Studio](https://developer.android.com/studio) (a version that supports Android Gradle Plugin 8.5)
+- JDK 17
+- Android device or emulator with **Android 7.0 (API 24)** or newer
+
+### Build
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/DerSchnetzelhold/Sonora.git
+   ```
+2. Open the project in Android Studio and let Gradle sync
+3. Press **Run ▶** to install it on a device or emulator
+
+Or build a debug APK from the terminal:
+
+```bash
+gradle assembleDebug
+```
+
+The APK ends up in `app/build/outputs/apk/debug/`.
+
+## Tech stack
+
+| | |
+|---|---|
+| Language | Java 17 |
+| Min / target SDK | 24 / 34 |
+| Build | Gradle 8.7, Android Gradle Plugin 8.5.2 |
+| Playback | [AndroidX Media3](https://developer.android.com/media/media3) 1.3.1 (ExoPlayer + MediaSession) |
+| UI | AppCompat, Material Components 1.12, RecyclerView |
+| Visualizer UI | Local HTML/JS in a `WebView`, fed by `android.media.audiofx.Visualizer` |
+
+## Project structure
+
+```
+app/src/main/
+├── java/com/example/sonora/
+│   ├── MainActivity.java        # Library, search, playlist overview
+│   ├── NowPlayingActivity.java  # Full-screen player (WebView bridge, audio analysis)
+│   ├── PlaybackService.java     # Background playback (Media3 MediaSessionService)
+│   ├── PlayerBar.java           # Mini player, shuffle & repeat
+│   ├── PlaylistActivity.java    # Playlist details, drag & drop
+│   ├── PlaylistStore.java       # Playlist storage
+│   ├── Library.java / Song.java # Reading songs from the media library
+│   ├── SongMeta.java            # Title, artist, album and cover from audio tags
+│   └── Sync*.java               # Cloud sync (settings, UI, logic)
+├── assets/nowplaying/index.html # Visualizer interface (based on NowPlaying by Luca.Dev)
+└── res/                         # Layouts, icons, colors
+```
+
+## Credits
+
+### Visualizer: NowPlaying by Luca.Dev
+
+The full-screen visualizer interface (`app/src/main/assets/nowplaying/index.html`)
+is based on **[NowPlaying](https://github.com/lkohberg/NowPlaying)** by
+**Luca.Dev**. Huge thanks for the beautiful design! 🙏
+
+It was adapted for Sonora:
+
+- Removed the Spotify integration, online lyrics and web fonts, so it runs completely offline
+- Playback is controlled by Sonora's local player
+- Title and cover art are read directly from the audio file
+- The spectrum comes from the phone's audio output
+
+More details are in [`NOTICE.md`](NOTICE.md).
+
+### Libraries
+
+- [AndroidX](https://developer.android.com/jetpack/androidx) (AppCompat, RecyclerView, Media3)
+- [Material Components for Android](https://github.com/material-components/material-components-android)
+
+## Contributing
+
+Issues are welcome.
+
+1. Open an [issue](https://github.com/DerSchnetzelhold/Sonora/issues) to report a bug or suggest a feature
+2. Fork the repo and create a branch (`git checkout -b feature/my-feature`)
+3. Commit your changes and open a pull request
+
+## License
+
+<!-- TODO: choose a license for Sonora's own code and add a LICENSE file.
+     IMPORTANT: the original NowPlaying repository by Luca.Dev has no license file,
+     so permission to redistribute the adapted visualizer should be clarified first. -->
+
+*License not decided yet.* The visualizer interface is based on work by Luca.Dev,
+see [Credits](#credits) and [`NOTICE.md`](NOTICE.md).
+
+---
+
+<div align="center">
+Made with ❤️ by <a href="https://github.com/DerSchnetzelhold">DerSchnetzelhold</a>
+</div>
