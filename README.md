@@ -176,5 +176,5 @@ see [Credits](#credits) and [`NOTICE.md`](NOTICE.md).
 ---
 
 <div align="center">
-Made with ❤️ by <a href="https://github.com/DerSchnetzelhold">DerSchnetzelhold</a>
+Made by <a href="https://github.com/DerSchnetzelhold">DerSchnetzelhold</a>
 </div>
