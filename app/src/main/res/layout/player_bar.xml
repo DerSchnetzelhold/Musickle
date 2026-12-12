@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/bg_bar"
+    android:padding="16dp">
+    <TextView android:id="@+id/barTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Nichts ausgewählt" android:textColor="@color/text" android:textSize="16sp"
+        android:textStyle="bold" android:singleLine="true" android:ellipsize="end" />
+    <TextView android:id="@+id/barArtist" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text2" android:textSize="13sp" android:singleLine="true" android:ellipsize="end" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
+        <TextView android:id="@+id/barPos" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="0:00" android:textColor="@color/text2" android:textSize="12sp" />
+        <SeekBar android:id="@+id/barSeek" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" />
+        <TextView android:id="@+id/barDur" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="0:00" android:textColor="@color/text2" android:textSize="12sp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center">
+        <ImageButton android:id="@+id/btnShuffle" android:layout_width="44dp" android:layout_height="44dp"
+            android:src="@drawable/ic_shuffle" android:tint="@color/text2" android:contentDescription="Zufällig"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+        <ImageButton android:id="@+id/btnPrev" android:layout_width="52dp" android:layout_height="52dp"
+            android:src="@drawable/ic_prev" android:tint="@color/text" android:background="?attr/selectableItemBackgroundBorderless" />
+        <ImageButton android:id="@+id/btnPlay" android:layout_width="64dp" android:layout_height="64dp"
+            android:layout_marginHorizontal="12dp" android:src="@drawable/ic_play" android:tint="@color/bg"
+            android:background="@drawable/bg_play" />
+        <ImageButton android:id="@+id/btnNext" android:layout_width="52dp" android:layout_height="52dp"
+            android:src="@drawable/ic_next" android:tint="@color/text" android:background="?attr/selectableItemBackgroundBorderless" />
+        <ImageButton android:id="@+id/btnRepeat" android:layout_width="44dp" android:layout_height="44dp"
+            android:src="@drawable/ic_repeat" android:tint="@color/text2" android:contentDescription="Wiederholen"
+            android:background="?attr/selectableItemBackgroundBorderless" />
+    </LinearLayout>
+</LinearLayout>

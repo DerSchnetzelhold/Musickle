@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingVertical="10dp" android:paddingStart="20dp" android:paddingEnd="8dp"
+    android:background="?attr/selectableItemBackground">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textColor="@color/text" android:textSize="16sp" android:singleLine="true" android:ellipsize="end" />
+            <TextView android:id="@+id/newBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="NEU" android:textColor="@color/accent" android:textSize="10sp" android:textStyle="bold"
+                android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+                android:visibility="gone" />
+        </LinearLayout>
+        <TextView android:id="@+id/artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/text2" android:textSize="13sp" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <ImageView android:id="@+id/handle" android:layout_width="44dp" android:layout_height="44dp"
+        android:padding="10dp" android:src="@drawable/ic_drag" android:tint="@color/text2" android:visibility="gone" />
+    <ImageButton android:id="@+id/more" android:layout_width="44dp" android:layout_height="44dp"
+        android:src="@drawable/ic_more" android:tint="@color/text2" android:background="?attr/selectableItemBackgroundBorderless" />
+</LinearLayout>

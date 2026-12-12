@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Cloud-Sync" android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:layout_marginBottom="16dp"
+            android:text="Songs und Playlists werden mit einem Ordner in deiner Cloud (z. B. Google Drive) abgeglichen: Neues vom Handy wird hochgeladen, Neues aus der Cloud heruntergeladen und in Playlists eingefügt. Dafür muss die Drive-App installiert und angemeldet sein."
+            android:textColor="@color/text2" android:textSize="13sp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Name des Musikordners">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etFolder"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="text" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Der Ordner wird am gewählten Speicherort automatisch angelegt, falls er noch nicht existiert."
+            android:textColor="@color/text2" android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPick"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:text="Speicherort wählen (z. B. Google Drive)" />
+        <TextView android:id="@+id/tvLocation" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textColor="@color/text2" android:textSize="13sp" />
+
+        <CheckBox android:id="@+id/cbAuto" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:textColor="@color/text"
+            android:text="Automatisch synchronisieren, sobald Internet verfügbar ist" />
+        <CheckBox android:id="@+id/cbAll" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/text"
+            android:text="Alle Songs hochladen (sonst nur Songs aus Playlists)" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSyncNow"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="Jetzt synchronisieren" />
+
+        <TextView android:id="@+id/tvLog" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:textColor="@color/text2" android:textSize="12sp"
+            android:fontFamily="monospace" android:textIsSelectable="true" />
+    </LinearLayout>
+</ScrollView>
