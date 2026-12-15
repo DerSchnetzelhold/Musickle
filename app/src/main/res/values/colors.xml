@@ -1,10 +1,10 @@
 <resources>
-    <color name="bg">#0A0910</color>
-    <color name="surface">#15131D</color>
-    <color name="surfaceRaised">#1D1928</color>
-    <color name="outline">#342B43</color>
-    <color name="accent">#B66CFF</color>
-    <color name="accentBright">#E45BFF</color>
-    <color name="text">#F8F3FF</color>
-    <color name="text2">#AAA1B8</color>
+    <color name="bg">#08070D</color>
+    <color name="surface">#13111B</color>
+    <color name="surfaceRaised">#1C1727</color>
+    <color name="outline">#2D2340</color>
+    <color name="accent">#B74CFF</color>
+    <color name="accentBright">#E05BFF</color>
+    <color name="text">#FAF6FF</color>
+    <color name="text2">#AAA0BA</color>
 </resources>

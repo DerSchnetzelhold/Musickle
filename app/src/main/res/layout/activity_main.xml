@@ -1,60 +1,292 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="20dp" android:paddingEnd="12dp" android:paddingTop="16dp" android:paddingBottom="12dp">
-        <ImageView android:layout_width="48dp" android:layout_height="48dp"
-            android:src="@drawable/launcher_logo" android:contentDescription="Sonora-Logo"
-            android:scaleType="fitCenter" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:orientation="vertical" android:paddingStart="12dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="SONORA" android:textColor="@color/accentBright" android:textSize="11sp"
-                android:textStyle="bold" android:letterSpacing="0.18" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Meine Musik" android:textColor="@color/text" android:textSize="25sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-        <ImageButton android:id="@+id/btnSync" android:layout_width="48dp" android:layout_height="48dp"
-            android:src="@drawable/ic_sync" android:tint="@color/accent" android:contentDescription="Cloud-Sync"
-            android:background="?attr/selectableItemBackgroundBorderless" />
-    </LinearLayout>
-    <com.google.android.material.tabs.TabLayout android:id="@+id/tabs"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
-        android:background="@android:color/transparent" app:tabIndicatorColor="@color/accentBright"
-        app:tabIndicatorHeight="3dp" app:tabSelectedTextColor="@color/text"
-        app:tabTextColor="@color/text2" app:tabRippleColor="@color/surfaceRaised"
-        app:tabTextAppearance="@style/TextAppearance.Material3.TitleSmall">
-        <com.google.android.material.tabs.TabItem android:text="Songs" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        <com.google.android.material.tabs.TabItem android:text="Playlists" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    </com.google.android.material.tabs.TabLayout>
-    <androidx.appcompat.widget.SearchView android:id="@+id/songSearch"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
-        android:layout_marginTop="10dp" android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_search" android:iconifiedByDefault="false"
-        android:queryHint="Titel, Interpret oder Datei suchen" app:queryBackground="@android:color/transparent"
-        app:searchIcon="@drawable/ic_search" />
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg">
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/songList"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false" android:paddingTop="4dp" android:paddingBottom="12dp" />
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/playlistList"
-            android:layout_width="match_parent" android:layout_height="match_parent"
-            android:clipToPadding="false" android:paddingTop="8dp" android:paddingBottom="88dp"
-            android:visibility="gone" />
-        <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="center" android:textColor="@color/text2" android:gravity="center"
-            android:padding="32dp" android:visibility="gone" />
-        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton android:id="@+id/fabNew"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end" android:layout_margin="16dp"
-            android:text="Neue Playlist" app:icon="@drawable/ic_add"
-            android:visibility="gone" app:backgroundTint="@color/accent"
-            app:iconTint="@color/bg" android:textColor="@color/bg" />
+        <ScrollView android:id="@+id/homeScreen" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:clipToPadding="false" android:fillViewport="true">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingBottom="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="12dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp"
+                        android:src="@drawable/launcher_logo" android:contentDescription="Sonora-Logo"
+                        android:scaleType="fitCenter" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="12dp" android:text="Sonora." android:textColor="@color/text"
+                        android:textSize="26sp" android:textStyle="bold" />
+                    <ImageButton android:id="@+id/btnSync" android:layout_width="48dp" android:layout_height="48dp"
+                        android:src="@drawable/ic_sync" android:tint="@color/accent" android:contentDescription="Cloud-Sync"
+                        android:background="?attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
+                <FrameLayout android:layout_width="match_parent" android:layout_height="210dp"
+                    android:layout_marginHorizontal="16dp" android:background="@drawable/bg_home_hero">
+                    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:src="@drawable/home_hero_art" android:scaleType="centerCrop"
+                        android:background="@drawable/bg_home_hero" android:clipToOutline="true"
+                        android:contentDescription="@null" />
+                    <View android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:background="@drawable/bg_home_image_shade" />
+                    <LinearLayout android:id="@+id/homeHeroPlayer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_gravity="bottom" android:orientation="vertical" android:padding="20dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Deine Musik.\nDeine Regeln." android:textColor="@color/text"
+                            android:textSize="22sp" android:textStyle="bold" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp" android:orientation="horizontal" android:gravity="center_vertical">
+                            <LinearLayout android:id="@+id/homeHeroTrackInfo" android:layout_width="0dp" android:layout_height="wrap_content"
+                                android:layout_weight="1" android:orientation="vertical" android:clickable="true"
+                                android:focusable="true" android:background="?attr/selectableItemBackground">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                    android:text="JETZT LÄUFT" android:textColor="@color/accentBright" android:textSize="10sp"
+                                    android:textStyle="bold" android:letterSpacing="0.12" />
+                                <TextView android:id="@+id/homeHeroTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                    android:text="Noch nichts läuft" android:textColor="@color/text"
+                                    android:textSize="14sp" android:textStyle="bold"
+                                    android:singleLine="true" android:ellipsize="end" />
+                                <TextView android:id="@+id/homeHeroArtist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                                    android:text="Wähle einen Song aus deiner Bibliothek" android:textColor="@color/text2"
+                                    android:textSize="12sp" android:singleLine="true" android:ellipsize="end" />
+                            </LinearLayout>
+                            <ImageButton android:id="@+id/btnHeroLibrary" android:layout_width="48dp" android:layout_height="48dp"
+                                android:src="@drawable/ic_play" android:tint="@color/text" android:contentDescription="Wiedergabe starten oder pausieren"
+                                android:background="@drawable/bg_play" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp" android:paddingBottom="6dp">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="Deine Bibliothek" android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/btnSeeLibrary" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Alle anzeigen  ›" android:textColor="@color/accentBright" android:textSize="13sp"
+                        android:background="?attr/selectableItemBackground" android:padding="6dp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp">
+                    <LinearLayout android:id="@+id/btnHomeSongs" android:layout_width="0dp" android:layout_height="64dp"
+                        android:layout_weight="1" android:layout_marginEnd="6dp" android:orientation="horizontal"
+                        android:gravity="center_vertical" android:paddingHorizontal="14dp" android:background="@drawable/bg_home_tile"
+                        android:foreground="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_songs"
+                            android:tint="@color/accent" android:contentDescription="@null" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:orientation="vertical" android:layout_marginStart="10dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Songs" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/homeSongCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Deine Sammlung" android:textColor="@color/text2" android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/btnHomePlaylists" android:layout_width="0dp" android:layout_height="64dp"
+                        android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="horizontal"
+                        android:gravity="center_vertical" android:paddingHorizontal="14dp" android:background="@drawable/bg_home_tile"
+                        android:foreground="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+                        <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_playlist"
+                            android:tint="@color/accent" android:contentDescription="@null" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:orientation="vertical" android:layout_marginStart="10dp">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Playlists" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/homePlaylistCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Für jede Stimmung" android:textColor="@color/text2" android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp" android:paddingBottom="4dp">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:text="Zuletzt gehört" android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/btnSeeRecent" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Alle anzeigen  ›" android:textColor="@color/accentBright" android:textSize="13sp"
+                        android:background="?attr/selectableItemBackground" android:padding="6dp" />
+                </LinearLayout>
+                <TextView android:id="@+id/homeRecentEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp" android:padding="18dp"
+                    android:text="Spiele einen Song und er erscheint hier." android:textColor="@color/text2"
+                    android:textSize="14sp" android:background="@drawable/bg_card_song" android:visibility="gone" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/homeRecentList"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" android:clipToPadding="false" android:paddingBottom="8dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="12dp" android:paddingBottom="8dp">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_statistics" android:tint="@color/accent" android:contentDescription="@null" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="8dp" android:text="Deine Statistiken"
+                        android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Mehr anzeigen  ›" android:textColor="@color/accentBright" android:textSize="13sp" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/homeStatisticsCard" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginHorizontal="16dp" android:padding="16dp"
+                    android:background="@drawable/bg_card_song" android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true" android:focusable="true" android:contentDescription="Statistiken öffnen">
+                    <TextView android:id="@+id/homeListeningTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0 min gehört" android:textColor="@color/text2" android:textSize="13sp" />
+                    <com.example.sonora.ListeningChartView android:id="@+id/homeListeningChart"
+                        android:layout_width="match_parent" android:layout_height="112dp" android:layout_marginTop="6dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <LinearLayout android:id="@+id/libraryScreen" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:paddingStart="20dp" android:paddingEnd="12dp" android:paddingTop="16dp" android:paddingBottom="12dp">
+                <ImageView android:layout_width="48dp" android:layout_height="48dp"
+                    android:src="@drawable/launcher_logo" android:contentDescription="Sonora-Logo"
+                    android:scaleType="fitCenter" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:paddingStart="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Bibliothek" android:textColor="@color/text" android:textSize="25sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <ImageButton android:id="@+id/btnLibrarySearch" android:layout_width="44dp" android:layout_height="44dp"
+                    android:src="@drawable/ic_search" android:tint="@color/text" android:contentDescription="Bibliothek durchsuchen"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+                <ImageButton android:id="@+id/btnLibrarySync" android:layout_width="48dp" android:layout_height="48dp"
+                    android:src="@drawable/ic_sync" android:tint="@color/accent" android:contentDescription="Cloud-Sync"
+                    android:background="?attr/selectableItemBackgroundBorderless" />
+            </LinearLayout>
+            <com.google.android.material.tabs.TabLayout android:id="@+id/tabs"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
+                android:background="@android:color/transparent" app:tabBackground="@drawable/bg_library_tab"
+                app:tabIndicatorHeight="0dp" app:tabSelectedTextColor="@color/bg"
+                app:tabTextColor="@color/text2" app:tabRippleColor="@android:color/transparent"
+                app:tabPaddingStart="20dp" app:tabPaddingEnd="20dp"
+                app:tabTextAppearance="@style/TextAppearance.Material3.TitleSmall">
+                <com.google.android.material.tabs.TabItem android:text="Alle" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <com.google.android.material.tabs.TabItem android:text="Playlists" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </com.google.android.material.tabs.TabLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp"
+                android:layout_marginTop="8dp" android:layout_marginBottom="4dp"
+                android:background="#000000" />
+            <androidx.appcompat.widget.SearchView android:id="@+id/songSearch"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                android:layout_marginStart="16dp" android:layout_marginEnd="16dp"
+                android:layout_marginTop="6dp" android:layout_marginBottom="4dp"
+                android:background="@drawable/bg_search" android:iconifiedByDefault="true"
+                android:queryHint="Titel, Interpret oder Datei suchen" app:queryBackground="@android:color/transparent"
+                app:searchIcon="@drawable/ic_search" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/songList"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:clipToPadding="false" android:paddingTop="4dp" android:paddingBottom="12dp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/playlistList"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:clipToPadding="false" android:paddingTop="8dp" android:paddingBottom="12dp"
+                    android:visibility="gone" />
+                <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="center" android:textColor="@color/text2" android:gravity="center"
+                    android:padding="32dp" android:visibility="gone" />
+                <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton android:id="@+id/fabNew"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end" android:layout_margin="16dp"
+                    android:text="Neue Playlist" app:icon="@drawable/ic_add"
+                    android:visibility="gone" app:backgroundTint="@color/accent"
+                    app:iconTint="@color/bg" android:textColor="@color/bg" />
+            </FrameLayout>
+        </LinearLayout>
+        <ScrollView android:id="@+id/statsScreen" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:visibility="gone" android:clipToPadding="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingBottom="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="18dp" android:paddingBottom="14dp">
+                    <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_statistics"
+                        android:tint="@color/accent" android:contentDescription="@null" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" android:text="Statistiken" android:textColor="@color/text"
+                        android:textSize="22sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="42dp"
+                    android:orientation="horizontal" android:layout_marginHorizontal="16dp"
+                    android:background="@drawable/bg_stat_filter" android:padding="3dp">
+                    <TextView android:id="@+id/statWeek" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:gravity="center" android:text="Woche"
+                        android:textColor="@color/stat_filter_text" android:textSize="13sp"
+                        android:background="@drawable/bg_stat_filter_item" android:clickable="true" android:focusable="true" />
+                    <TextView android:id="@+id/statMonth" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:gravity="center" android:text="Monat"
+                        android:textColor="@color/stat_filter_text" android:textSize="13sp"
+                        android:background="@drawable/bg_stat_filter_item" android:clickable="true" android:focusable="true" />
+                    <TextView android:id="@+id/statYear" android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:gravity="center" android:text="Jahr"
+                        android:textColor="@color/stat_filter_text" android:textSize="13sp"
+                        android:background="@drawable/bg_stat_filter_item" android:clickable="true" android:focusable="true"
+                        />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginHorizontal="16dp" android:layout_marginTop="14dp"
+                    android:padding="16dp" android:background="@drawable/bg_card_song">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <ImageView android:layout_width="32dp" android:layout_height="32dp"
+                            android:src="@drawable/ic_headphones" android:tint="@color/accent" android:contentDescription="@null" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:orientation="vertical" android:paddingStart="12dp">
+                            <TextView android:id="@+id/statListeningTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="0 min" android:textColor="@color/text" android:textSize="24sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Gesamthörzeit" android:textColor="@color/text2" android:textSize="13sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <com.example.sonora.ListeningChartView android:id="@+id/listeningChart"
+                        android:layout_width="match_parent" android:layout_height="112dp" android:layout_marginTop="12dp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginHorizontal="16dp" android:layout_marginTop="10dp">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="84dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="14dp"
+                        android:layout_marginEnd="5dp" android:background="@drawable/bg_card_song">
+                        <TextView android:id="@+id/statSongsPlayed" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="0" android:textColor="@color/text" android:textSize="21sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Songs gespielt" android:textColor="@color/text2" android:textSize="12sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="84dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center_vertical" android:paddingHorizontal="14dp"
+                        android:layout_marginStart="5dp" android:background="@drawable/bg_card_song">
+                        <TextView android:id="@+id/statArtistsHeard" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="0" android:textColor="@color/text" android:textSize="21sp" android:textStyle="bold" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Künstler gehört" android:textColor="@color/text2" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="20dp" android:paddingBottom="8dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Top Künstler" android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/statTopArtists" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginHorizontal="16dp" android:padding="12dp"
+                    android:background="@drawable/bg_card_song" />
+                <TextView android:id="@+id/statNoData" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp" android:layout_marginTop="10dp" android:padding="14dp"
+                    android:text="Hör Musik, um hier deine Statistiken zu sehen."
+                    android:textColor="@color/text2" android:textSize="13sp" android:gravity="center"
+                    android:background="@drawable/bg_card_song" android:visibility="gone" />
+            </LinearLayout>
+        </ScrollView>
     </FrameLayout>
-    <include layout="@layout/player_bar" />
+    <include android:id="@+id/playerBar" layout="@layout/player_bar" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent" android:layout_height="80dp"
+        android:background="@color/surface" android:elevation="0dp"
+        app:itemIconTint="@color/nav_item_tint" app:itemTextColor="@color/nav_item_tint"
+        app:labelVisibilityMode="labeled" app:menu="@menu/main_navigation" />
 </LinearLayout>

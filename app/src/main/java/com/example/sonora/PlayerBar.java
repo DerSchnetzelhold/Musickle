@@ -34,12 +34,16 @@ public class PlayerBar {
     private final Listener listener;
     private final TextView title, artist, pos, dur;
     private final SeekBar seek;
-    private final ImageButton btnPlay, btnShuffle, btnRepeat;
+    private final ImageButton btnPlay, btnCompactPlay, btnShuffle, btnRepeat;
+    private final View progressRow, controlsRow, playerRoot;
     private final SharedPreferences prefs;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ListenableFuture<MediaController> future;
     private MediaController c;
     private boolean dragging;
+    private TextView homeTitle, homeArtist;
+    private ImageButton homePlay;
+    private View homeTrackInfo;
 
     public PlayerBar(Activity a, Listener l) {
         act = a; listener = l;
@@ -49,8 +53,12 @@ public class PlayerBar {
         dur = a.findViewById(R.id.barDur);
         seek = a.findViewById(R.id.barSeek);
         btnPlay = a.findViewById(R.id.btnPlay);
+        btnCompactPlay = a.findViewById(R.id.btnCompactPlay);
+        progressRow = a.findViewById(R.id.barProgressRow);
+        controlsRow = a.findViewById(R.id.barControls);
         btnShuffle = a.findViewById(R.id.btnShuffle);
         btnRepeat = a.findViewById(R.id.btnRepeat);
+        playerRoot = a.findViewById(R.id.playerBar);
         prefs = a.getSharedPreferences("player", Activity.MODE_PRIVATE);
 
         btnShuffle.setOnClickListener(v -> {
@@ -77,10 +85,12 @@ public class PlayerBar {
         title.setOnClickListener(openPlayer);
         artist.setOnClickListener(openPlayer);
 
-        btnPlay.setOnClickListener(v -> {
+        View.OnClickListener togglePlayback = v -> {
             if (c == null) return;
             if (c.isPlaying()) c.pause(); else c.play();
-        });
+        };
+        btnPlay.setOnClickListener(togglePlayback);
+        btnCompactPlay.setOnClickListener(togglePlayback);
         a.findViewById(R.id.btnNext).setOnClickListener(v -> { if (c != null) c.seekToNextMediaItem(); });
         a.findViewById(R.id.btnPrev).setOnClickListener(v -> {
             if (c == null) return;
@@ -125,12 +135,26 @@ public class PlayerBar {
         if (c == null) return;
         MediaItem item = c.getCurrentMediaItem();
         if (item != null) {
-            title.setText(item.mediaMetadata.title);
-            artist.setText(item.mediaMetadata.artist);
+            title.setText(item.mediaMetadata.title == null ? "Unbekannter Titel" : item.mediaMetadata.title);
+            artist.setText(item.mediaMetadata.artist == null ? "" : item.mediaMetadata.artist);
+        } else {
+            title.setText("Nichts ausgewählt");
+            artist.setText("");
         }
         long d = c.getDuration();
         if (d != C.TIME_UNSET && d > 0) { seek.setMax((int) d); dur.setText(fmt(d)); }
         btnPlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
+        btnCompactPlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
+        if (homePlay != null) {
+            homePlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
+            homePlay.setContentDescription(c.isPlaying() ? "Wiedergabe pausieren" : "Wiedergabe fortsetzen");
+        }
+        if (homeTitle != null) {
+            homeTitle.setText(item == null || item.mediaMetadata.title == null
+                    ? "Noch nichts läuft" : item.mediaMetadata.title);
+            homeArtist.setText(item == null || item.mediaMetadata.artist == null
+                    ? "Wähle einen Song aus deiner Bibliothek" : item.mediaMetadata.artist);
+        }
         int on = act.getColor(R.color.accent), off = act.getColor(R.color.text2);
         btnShuffle.setImageTintList(ColorStateList.valueOf(c.getShuffleModeEnabled() ? on : off));
         int rm = c.getRepeatMode();
@@ -199,6 +223,41 @@ public class PlayerBar {
     public String currentId() {
         if (c == null || c.getCurrentMediaItem() == null) return null;
         return c.getCurrentMediaItem().mediaId;
+    }
+
+    public void setCompact(boolean compact) {
+        progressRow.setVisibility(compact ? View.GONE : View.VISIBLE);
+        controlsRow.setVisibility(compact ? View.GONE : View.VISIBLE);
+        btnPlay.setVisibility(compact ? View.GONE : View.VISIBLE);
+        btnCompactPlay.setVisibility(compact ? View.VISIBLE : View.GONE);
+    }
+
+    public void bindHomePlayer(TextView homeTitle, TextView homeArtist, ImageButton homePlay,
+                               View homeTrackInfo, Runnable onEmpty) {
+        this.homeTitle = homeTitle;
+        this.homeArtist = homeArtist;
+        this.homePlay = homePlay;
+        this.homeTrackInfo = homeTrackInfo;
+        homePlay.setOnClickListener(v -> togglePlayback());
+        View.OnClickListener openCurrent = v -> {
+            if (hasCurrentTrack()) act.startActivity(new Intent(act, NowPlayingActivity.class));
+            else onEmpty.run();
+        };
+        homeTrackInfo.setOnClickListener(openCurrent);
+        refresh();
+    }
+
+    public void setVisible(boolean visible) {
+        playerRoot.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean hasCurrentTrack() {
+        return c != null && c.getCurrentMediaItem() != null;
+    }
+
+    private void togglePlayback() {
+        if (!hasCurrentTrack()) return;
+        if (c.isPlaying()) c.pause(); else c.play();
     }
 
     public void release() {

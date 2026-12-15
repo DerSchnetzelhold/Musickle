@@ -20,19 +20,33 @@
 Sonora plays the music that is already on your phone. No streaming, no account,
 no ads. It scans your audio files, lets you build playlists, keeps playing in
 the background and shows a full-screen **audio visualizer** that reacts to your
-music. If you want, it can also sync your songs and playlists between devices
-through a cloud folder such as Google Drive.
+music. The app opens on a custom home screen, with quick access to your library,
+the current song and listening statistics. If you want, it can also sync your
+songs and playlists between devices through a cloud folder such as Google Drive.
 
 > The app's interface is currently in **German**.
 
 ## Features
 
 ### 🎧 Library & playback
-- Finds all music on your device via Android's media library
-- Live search by title, artist or file name
+- Home screen with a purple night-sky design, featured artwork, recently played
+  song and shortcuts to songs and playlists
+- Library with separate **All** and **Playlists** tabs; albums and artists are
+  not separate library sections
+- Search by title, artist or file name, opened from the library search icon
+- Song cards show embedded cover artwork when available
 - Background playback with notification and lock-screen controls (Media3 `MediaSession`)
 - Pauses automatically when headphones are unplugged
-- Mini player with **shuffle** and **repeat** (off / all / one); your choice is remembered
+- Home artwork player shows the current title and artist, with play/pause controls
+- Library and statistics screens include the full mini player with **shuffle**
+  and **repeat** (off / all / one); your choice is remembered
+
+### 📊 Listening statistics
+- Statistics screen accessible from the bottom navigation and from the home screen
+- Listening-time graph with week, month and year views
+- Tracks listening time, song plays and top artists locally while music plays
+- Statistics start collecting after this feature is installed; earlier listening
+  history is not available
 
 ### 📋 Playlists
 - Create, rename and delete playlists
@@ -121,17 +135,19 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 ```
 app/src/main/
 ├── java/com/example/sonora/
-│   ├── MainActivity.java        # Library, search, playlist overview
+│   ├── MainActivity.java        # Home, library, navigation and statistics
 │   ├── NowPlayingActivity.java  # Full-screen player (WebView bridge, audio analysis)
 │   ├── PlaybackService.java     # Background playback (Media3 MediaSessionService)
-│   ├── PlayerBar.java           # Mini player, shuffle & repeat
+│   ├── PlayerBar.java           # Home player and library mini player
+│   ├── ListeningStats.java      # Local listening history and summaries
+│   ├── ListeningChartView.java  # Listening-time graph
 │   ├── PlaylistActivity.java    # Playlist details, drag & drop
 │   ├── PlaylistStore.java       # Playlist storage
 │   ├── Library.java / Song.java # Reading songs from the media library
 │   ├── SongMeta.java            # Title, artist, album and cover from audio tags
 │   └── Sync*.java               # Cloud sync (settings, UI, logic)
 ├── assets/nowplaying/index.html # Visualizer interface (based on NowPlaying by Luca.Dev)
-└── res/                         # Layouts, icons, colors
+└── res/                         # Layouts, icons, purple theme and home artwork
 ```
 
 ## Credits
