@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Language](https://img.shields.io/badge/language-Java%2017-orange?style=flat-square&logo=openjdk&logoColor=white)
 ![Player](https://img.shields.io/badge/player-Media3%20ExoPlayer-8B6CFF?style=flat-square)
-![Internet](https://img.shields.io/badge/internet%20permission-none-success?style=flat-square)
+![Languages](https://img.shields.io/badge/languages-English%20%7C%20German-8B6CFF?style=flat-square)
 
 </div>
 
@@ -23,19 +23,22 @@ Tired of ads, subscriptions, and unnecessary accounts just to listen to music yo
 
 It plays audio files stored directly on your device – no streaming services, no accounts, no ads, and no internet connection required.
 
-Sonora automatically scans your local music library and lets you organize your collection with custom playlists. Enjoy seamless background playback, an immersive full-screen audio visualizer that reacts to your music, and a personalized home screen with quick access to your library, currently playing tracks, and listening statistics.
+Sonora automatically scans your local music library and lets you organize your collection with custom playlists. Enjoy background playback, an immersive full-screen audio visualizer, and a personalized home screen with quick access to your library, currently playing tracks, and listening statistics.
 
 Want to keep your music in sync across multiple devices? Sonora also offers optional cloud synchronization through folders such as Google Drive.
 
 **Your music should be yours. Sonora makes it that simple.**
 
-> The app's interface is currently in **German**.
+The interface is available in **English and German**. English is the default; choose a language in **Settings**. Your choice is saved on the device.
 
 ## Features
 
 ### 🎧 Library & playback
-- Home screen with a purple night-sky design, featured artwork, recently played
-  song and shortcuts to songs and playlists
+- Home screen with a purple night-sky design, a pinned header with sync and
+  settings shortcuts, featured artwork, recently played song and shortcuts to
+  songs and playlists
+- The currently playing song is shown on the home screen with a live playback
+  progress bar
 - Library with separate **All** and **Playlists** tabs; albums and artists are
   not separate library sections
 - Search by title, artist or file name, opened from the library search icon
@@ -43,6 +46,9 @@ Want to keep your music in sync across multiple devices? Sonora also offers opti
 - Background playback with notification and lock-screen controls (Media3 `MediaSession`)
 - Pauses automatically when headphones are unplugged
 - Home artwork player shows the current title and artist, with play/pause controls
+- Tapping a song starts playback without opening the visualizer by default.
+  Tap the currently playing song again to open it. Enable **Open the visualizer
+  when starting a song** in Settings to restore the one-tap behavior
 - Library and statistics screens include the full mini player with **shuffle**
   and **repeat** (off / all / one); your choice is remembered
 
@@ -75,9 +81,15 @@ Want to keep your music in sync across multiple devices? Sonora also offers opti
   so they work across devices
 - Optional automatic sync when an internet connection becomes available
   (at most every 5 minutes)
-- Newly synced songs are highlighted for 7 days
+- Newly synced songs are highlighted with a **NEW** badge for one day
 - Sonora itself never connects to the internet or sees your login. The
   storage app (e.g. Google Drive) does the transfer
+
+### ⚙️ Settings
+- Choose English or German; English is selected by default and the choice is
+  saved between app launches
+- Choose whether starting a song immediately opens the visualizer or requires
+  tapping the currently playing song again
 
 ## Privacy
 
@@ -133,6 +145,7 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 | Build | Gradle 8.7, Android Gradle Plugin 8.5.2 |
 | Playback | [AndroidX Media3](https://developer.android.com/media/media3) 1.3.1 (ExoPlayer + MediaSession) |
 | UI | AppCompat, Material Components 1.12, RecyclerView |
+| Settings | Stored locally with Android SharedPreferences |
 | Visualizer UI | Local HTML/JS in a `WebView`, fed by `android.media.audiofx.Visualizer` |
 
 ## Project structure

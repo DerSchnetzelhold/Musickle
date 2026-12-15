@@ -160,7 +160,8 @@ public class NowPlayingActivity extends AppCompatActivity {
                 if (isDestroyed() || !id.equals(pushedId)) return; // inzwischen anderer Song
                 try {
                     JSONObject o = new JSONObject();
-                    o.put("id", id); o.put("title", meta.title); o.put("artist", meta.artist);
+                    o.put("id", id); o.put("title", Language.text(NowPlayingActivity.this, meta.title));
+                    o.put("artist", Language.text(NowPlayingActivity.this, meta.artist));
                     o.put("album", meta.album == null ? "" : meta.album);
                     o.put("dur", meta.durationMs); o.put("cover", meta.cover);
                     js("NP.track(" + o + ")");
@@ -217,12 +218,12 @@ public class NowPlayingActivity extends AppCompatActivity {
         if (sp.getBoolean("micAsked", false)) return;
         sp.edit().putBoolean("micAsked", true).apply();
         new AlertDialog.Builder(this)
-                .setTitle("Visualizer im Takt der Musik")
-                .setMessage("Damit die Anzeige echt auf die Musik reagiert, verlangt Android für die Audio-Analyse die "
+                .setTitle(Language.text(this, "Visualizer im Takt der Musik"))
+                .setMessage(Language.text(this, "Damit die Anzeige echt auf die Musik reagiert, verlangt Android für die Audio-Analyse die "
                         + "Berechtigung „Mikrofon“. Sonora nimmt nichts auf und hat keinen Internetzugriff. "
-                        + "Ohne Erlaubnis läuft die Anzeige mit einem Beat, den du selbst antippen kannst.")
-                .setPositiveButton("Erlauben", (d, w) -> micPerm.launch(Manifest.permission.RECORD_AUDIO))
-                .setNegativeButton("Nein danke", null)
+                        + "Ohne Erlaubnis läuft die Anzeige mit einem Beat, den du selbst antippen kannst."))
+                .setPositiveButton(Language.text(this, "Erlauben"), (d, w) -> micPerm.launch(Manifest.permission.RECORD_AUDIO))
+                .setNegativeButton(Language.text(this, "Nein danke"), null)
                 .show();
     }
 

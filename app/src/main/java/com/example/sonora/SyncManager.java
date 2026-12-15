@@ -98,7 +98,8 @@ public class SyncManager {
             ok = true;
             summary = run.summary();
         } catch (Exception e) {
-            summary = "Fehler: " + (e.getMessage() != null ? e.getMessage() : e.toString());
+            summary = Language.text(app, "Fehler: ")
+                    + Language.text(app, e.getMessage() != null ? e.getMessage() : e.toString());
         } finally {
             RUNNING.set(false);
         }
@@ -145,18 +146,18 @@ public class SyncManager {
 
         Run(Context app, Callback cb) { this.app = app; this.cr = app.getContentResolver(); this.cb = cb; }
 
-        void log(String s) { MAIN.post(() -> cb.onLog(s)); }
+        void log(String s) { MAIN.post(() -> cb.onLog(Language.text(app, s))); }
 
         boolean changed() { return downloaded > 0 || playlistsDownChanged; }
 
         String summary() {
             List<String> p = new ArrayList<>();
-            p.add("↓ " + downloaded + " heruntergeladen");
-            p.add("↑ " + uploaded + " hochgeladen");
-            if (playlistsDownChanged) p.add("Playlists aktualisiert");
-            if (playlistsUploaded) p.add("Playlists hochgeladen");
-            if (failed > 0) p.add(failed + " Fehler");
-            return "Fertig: " + String.join(", ", p);
+            p.add("↓ " + downloaded + " " + Language.text(app, "heruntergeladen"));
+            p.add("↑ " + uploaded + " " + Language.text(app, "hochgeladen"));
+            if (playlistsDownChanged) p.add(Language.text(app, "Playlists aktualisiert"));
+            if (playlistsUploaded) p.add(Language.text(app, "Playlists hochgeladen"));
+            if (failed > 0) p.add(failed + " " + Language.text(app, "Fehler"));
+            return Language.text(app, "Fertig: ") + String.join(", ", p);
         }
 
         // ---------- Zugriff auf den Cloud-Ordner (Storage Access Framework) ----------
@@ -183,16 +184,17 @@ public class SyncManager {
         Uri create(String parentId, String mime, String name) throws IOException {
             try {
                 Uri u = DocumentsContract.createDocument(cr, docUri(parentId), mime, name);
-                if (u == null) throw new IOException("Konnte \"" + name + "\" im Cloud-Ordner nicht anlegen");
+                if (u == null) throw new IOException(Language.text(app, "Konnte \"") + name
+                        + Language.text(app, "\" im Cloud-Ordner nicht anlegen"));
                 return u;
             } catch (java.io.FileNotFoundException e) {
-                throw new IOException("Speicherort nicht erreichbar – bitte neu wählen");
+                throw new IOException(Language.text(app, "Speicherort nicht erreichbar – bitte neu wählen"));
             }
         }
 
         String readText(String docId) throws IOException {
             try (InputStream in = cr.openInputStream(docUri(docId))) {
-                if (in == null) throw new IOException("Datei nicht lesbar");
+                if (in == null) throw new IOException(Language.text(app, "Datei nicht lesbar"));
                 ByteArrayOutputStream bo = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
                 int n;
@@ -205,19 +207,19 @@ public class SyncManager {
 
         void execute() throws Exception {
             SyncSettings st = SyncSettings.load(app);
-            if (!st.configured()) throw new IOException("Bitte zuerst einen Speicherort wählen.");
-            if (!online(app)) throw new IOException("Keine Internetverbindung.");
+            if (!st.configured()) throw new IOException(Language.text(app, "Bitte zuerst einen Speicherort wählen."));
+            if (!online(app)) throw new IOException(Language.text(app, "Keine Internetverbindung."));
             String perm = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO
                     : Manifest.permission.READ_EXTERNAL_STORAGE;
             if (ContextCompat.checkSelfPermission(app, perm) != PackageManager.PERMISSION_GRANTED)
-                throw new IOException("Zugriff auf Audiodateien fehlt (in den App-Berechtigungen erlauben).");
+                throw new IOException(Language.text(app, "Zugriff auf Audiodateien fehlt (in den App-Berechtigungen erlauben)."));
 
             tree = Uri.parse(st.treeUri);
             boolean granted = false;
             for (UriPermission p : cr.getPersistedUriPermissions()) {
                 if (p.getUri().equals(tree) && p.isReadPermission() && p.isWritePermission()) granted = true;
             }
-            if (!granted) throw new IOException("Zugriff auf den Speicherort fehlt – bitte neu wählen.");
+            if (!granted) throw new IOException(Language.text(app, "Zugriff auf den Speicherort fehlt – bitte neu wählen."));
 
             // Musikordner finden oder automatisch anlegen
             String folderName = st.folderName.trim();
@@ -227,9 +229,9 @@ public class SyncManager {
             if (folderId == null) {
                 Uri created = create(rootId, DocumentsContract.Document.MIME_TYPE_DIR, folderName);
                 folderId = DocumentsContract.getDocumentId(created);
-                log("Ordner „" + folderName + "“ wurde angelegt.");
+                log(Language.text(app, "Ordner „") + folderName + Language.text(app, "“ wurde angelegt."));
             } else {
-                log("Ordner „" + folderName + "“ gefunden.");
+                log(Language.text(app, "Ordner „") + folderName + Language.text(app, "“ gefunden."));
             }
 
             List<Doc> remote = list(folderId);
@@ -241,7 +243,7 @@ public class SyncManager {
                 if (d.name.equals(PLAYLIST_FILE)) remotePlDoc = d;
             }
             String remotePl = remotePlDoc == null ? null : readText(remotePlDoc.id);
-            log(remoteNames.size() + " Datei(en) im Cloud-Ordner.");
+            log(remoteNames.size() + Language.text(app, " Datei(en) im Cloud-Ordner."));
 
             // ---------- 1) Download: Songs, die lokal fehlen ----------
             List<Song> local = Library.load(app);
@@ -260,7 +262,8 @@ public class SyncManager {
                     downloaded++;
                 } catch (Exception e) {
                     failed++;
-                    log("   Fehler: " + e.getMessage());
+                    log("   " + Language.text(app, "Fehler: ")
+                            + Language.text(app, e.getMessage() == null ? e.toString() : e.getMessage()));
                 }
             }
             SyncSettings.markNewSyncedSongs(app, newNames);
@@ -308,7 +311,8 @@ public class SyncManager {
                     uploaded++;
                 } catch (Exception e) {
                     failed++;
-                    log("   Fehler: " + e.getMessage());
+                    log("   " + Language.text(app, "Fehler: ")
+                            + Language.text(app, e.getMessage() == null ? e.toString() : e.getMessage()));
                 }
             }
 
@@ -318,7 +322,7 @@ public class SyncManager {
                 if (remotePlDoc != null) DocumentsContract.deleteDocument(cr, docUri(remotePlDoc.id));
                 Uri u = create(folderId, "application/json", PLAYLIST_FILE);
                 try (OutputStream os = cr.openOutputStream(u, "w")) {
-                    if (os == null) throw new IOException("playlists.json nicht beschreibbar");
+                    if (os == null) throw new IOException(Language.text(app, "playlists.json nicht beschreibbar"));
                     os.write(json.getBytes(StandardCharsets.UTF_8));
                 }
                 playlistsUploaded = true;
@@ -329,7 +333,7 @@ public class SyncManager {
         void uploadSong(String folderId, Song s) throws Exception {
             Uri target = create(folderId, mimeFor(s.fileName), s.fileName);
             try (InputStream in = cr.openInputStream(s.uri()); OutputStream os = cr.openOutputStream(target, "w")) {
-                if (in == null || os == null) throw new IOException("Datei nicht les-/schreibbar");
+                if (in == null || os == null) throw new IOException(Language.text(app, "Datei nicht les-/schreibbar"));
                 copy(in, os);
             } catch (Exception e) {
                 try { DocumentsContract.deleteDocument(cr, target); } catch (Exception ignored) { }
@@ -356,9 +360,9 @@ public class SyncManager {
                 v.put(MediaStore.Audio.Media.IS_MUSIC, 1);
                 v.put(MediaStore.Audio.Media.IS_PENDING, 1);
                 Uri u = cr.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
-                if (u == null) throw new IOException("Datei konnte nicht angelegt werden");
+                if (u == null) throw new IOException(Language.text(app, "Datei konnte nicht angelegt werden"));
                 try (InputStream in = cr.openInputStream(docUri(d.id)); OutputStream os = cr.openOutputStream(u)) {
-                    if (in == null || os == null) throw new IOException("Datei nicht les-/schreibbar");
+                    if (in == null || os == null) throw new IOException(Language.text(app, "Datei nicht les-/schreibbar"));
                     copy(in, os);
                 } catch (Exception e) {
                     cr.delete(u, null, null);
@@ -371,12 +375,12 @@ public class SyncManager {
             } else {
                 if (ContextCompat.checkSelfPermission(app, Manifest.permission.WRITE_EXTERNAL_STORAGE)
                         != PackageManager.PERMISSION_GRANTED)
-                    throw new IOException("Schreibrecht für Speicher fehlt");
+                    throw new IOException(Language.text(app, "Schreibrecht für Speicher fehlt"));
                 File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Sonora");
-                if (!dir.exists() && !dir.mkdirs()) throw new IOException("Ordner konnte nicht angelegt werden");
+                if (!dir.exists() && !dir.mkdirs()) throw new IOException(Language.text(app, "Ordner konnte nicht angelegt werden"));
                 File out = new File(dir, name);
                 try (InputStream in = cr.openInputStream(docUri(d.id)); OutputStream os = new FileOutputStream(out)) {
-                    if (in == null) throw new IOException("Datei nicht lesbar");
+                    if (in == null) throw new IOException(Language.text(app, "Datei nicht lesbar"));
                     copy(in, os);
                 } catch (Exception e) {
                     out.delete();
@@ -423,7 +427,7 @@ public class SyncManager {
                             p = store.create(id, name);
                             pls.add(p);
                             pc = true;
-                            log("Neue Playlist: " + name);
+                            log(Language.text(app, "Neue Playlist: ") + name);
                         }
                         JSONArray ss = o.optJSONArray("songs");
                         for (int j = 0; ss != null && j < ss.length(); j++) {

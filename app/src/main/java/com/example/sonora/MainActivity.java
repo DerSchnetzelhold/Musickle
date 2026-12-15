@@ -59,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
     private int tab = 0;
     private int statsPeriod = ListeningStats.YEAR;
     private boolean librarySearchOpen;
+    private String languageAtCreation;
     private ConnectivityManager.NetworkCallback netCb;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final BroadcastReceiver syncReceiver = new BroadcastReceiver() {
@@ -76,7 +77,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        languageAtCreation = Language.current(this);
         setContentView(R.layout.activity_main);
+        Language.localize(findViewById(android.R.id.content), this);
         store = new PlaylistStore(this);
         songList = findViewById(R.id.songList);
         plList = findViewById(R.id.playlistList);
@@ -131,6 +134,8 @@ public class MainActivity extends AppCompatActivity {
         View.OnClickListener openSync = v -> startActivity(new Intent(this, SyncActivity.class));
         findViewById(R.id.btnSync).setOnClickListener(openSync);
         findViewById(R.id.btnLibrarySync).setOnClickListener(openSync);
+        findViewById(R.id.btnSettings).setOnClickListener(v ->
+                startActivity(new Intent(this, SettingsActivity.class)));
 
         bar = new PlayerBar(this, id -> {
             if (songAdapter != null) songAdapter.setCurrent(id);
@@ -141,13 +146,14 @@ public class MainActivity extends AppCompatActivity {
         bar.setVisible(false);
         bar.bindHomePlayer(findViewById(R.id.homeHeroTitle), findViewById(R.id.homeHeroArtist),
                 findViewById(R.id.btnHeroLibrary), findViewById(R.id.homeHeroTrackInfo),
+                findViewById(R.id.homeHeroProgress),
                 () -> showLibrary(0));
 
         songAdapter = new SongAdapter(songs, false, new SongAdapter.Callbacks() {
-            @Override public void onClick(int pos) { bar.play(songs, pos, "library"); startActivity(new Intent(MainActivity.this, NowPlayingActivity.class)); }
+            @Override public void onClick(int pos) { bar.play(songs, pos, "library"); }
             @Override public void onMore(View a, int pos) {
                 PopupMenu m = new PopupMenu(MainActivity.this, a);
-                m.getMenu().add("Zu Playlist hinzufügen");
+                m.getMenu().add(Language.text(MainActivity.this, "Zu Playlist hinzufügen"));
                 m.setOnMenuItemClickListener(i -> { Ui.addToPlaylist(MainActivity.this, songs.get(pos)); return true; });
                 m.show();
             }
@@ -156,11 +162,10 @@ public class MainActivity extends AppCompatActivity {
         homeAdapter = new SongAdapter(recentSongs, false, new SongAdapter.Callbacks() {
             @Override public void onClick(int pos) {
                 bar.play(recentSongs, pos, "library");
-                startActivity(new Intent(MainActivity.this, NowPlayingActivity.class));
             }
             @Override public void onMore(View anchor, int pos) {
                 PopupMenu m = new PopupMenu(MainActivity.this, anchor);
-                m.getMenu().add("Zu Playlist hinzufügen");
+                m.getMenu().add(Language.text(MainActivity.this, "Zu Playlist hinzufügen"));
                 m.setOnMenuItemClickListener(i -> { Ui.addToPlaylist(MainActivity.this, recentSongs.get(pos)); return true; });
                 m.show();
             }
@@ -209,7 +214,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnSeeRecent).setOnClickListener(v -> showLibrary(0));
         findViewById(R.id.btnHomeSongs).setOnClickListener(v -> showLibrary(0));
         findViewById(R.id.btnHomePlaylists).setOnClickListener(v -> showLibrary(1));
-        fab.setOnClickListener(v -> Ui.promptName(this, "Neue Playlist", "", n -> { store.create(n); reloadPlaylists(); }));
+        fab.setOnClickListener(v -> Ui.promptName(this, Language.text(this, "Neue Playlist"), "", n -> { store.create(n); reloadPlaylists(); }));
 
         List<String> perms = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33) {
@@ -225,6 +230,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!Language.current(this).equals(languageAtCreation)) {
+            recreate();
+            return;
+        }
         loadSongs();
         reloadPlaylists();
         updateCurrentSong(bar.currentId());
@@ -271,7 +280,8 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onDone(boolean ok, boolean changed, String summary) {
                 if (isDestroyed()) return;
                 if (changed) { loadSongs(); reloadPlaylists(); }
-                if (ok && (changed || !summary.contains("↑ 0 hochgeladen"))) {
+                if (ok && (changed || !summary.contains("↑ 0 "
+                        + Language.text(MainActivity.this, "hochgeladen")))) {
                     Toast.makeText(MainActivity.this, summary, Toast.LENGTH_SHORT).show();
                 }
             }
@@ -294,7 +304,8 @@ public class MainActivity extends AppCompatActivity {
                     String.valueOf(a.title), String.valueOf(b.title));
         });
         applySongFilter(((SearchView) findViewById(R.id.songSearch)).getQuery().toString());
-        homeSongCount.setText(allSongs.size() + (allSongs.size() == 1 ? " Song" : " Songs"));
+        homeSongCount.setText(allSongs.size() + " "
+                + Language.text(this, allSongs.size() == 1 ? "song lower" : "songs lower"));
         refreshHomeRecent();
     }
 
@@ -365,7 +376,8 @@ public class MainActivity extends AppCompatActivity {
         statArtistsHeard.setText(String.valueOf(summary.artists.size()));
         listeningChart.setValues(summary.chart);
         homeListeningChart.setValues(summary.chart);
-        homeListeningTime.setText(formatListeningTime(summary.listeningMillis) + " gehört");
+        homeListeningTime.setText(formatListeningTime(summary.listeningMillis) + " "
+                + Language.text(this, "gehört"));
         statNoData.setVisibility(summary.listeningMillis == 0 && summary.plays == 0 ? View.VISIBLE : View.GONE);
         statTopArtists.setVisibility(summary.artists.isEmpty() ? View.GONE : View.VISIBLE);
         statTopArtists.removeAllViews();
@@ -385,7 +397,7 @@ public class MainActivity extends AppCompatActivity {
             rank.setTextSize(13);
             labels.addView(rank, new LinearLayout.LayoutParams(dp(24), ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView name = new TextView(this);
-            name.setText(artist.name);
+            name.setText(Language.text(this, artist.name));
             name.setTextColor(getColor(R.color.text));
             name.setTextSize(14);
             name.setSingleLine(true);
@@ -447,7 +459,8 @@ public class MainActivity extends AppCompatActivity {
     private void reloadPlaylists() {
         playlists.clear();
         playlists.addAll(store.all());
-        homePlaylistCount.setText(playlists.size() + (playlists.size() == 1 ? " Playlist" : " Playlists"));
+        homePlaylistCount.setText(playlists.size() + " "
+                + Language.text(this, playlists.size() == 1 ? "playlist lower" : "playlists lower"));
         plAdapter.notifyDataSetChanged();
         updateVisibility();
     }
@@ -461,11 +474,11 @@ public class MainActivity extends AppCompatActivity {
         boolean noItems = tab == 0 ? songs.isEmpty() : playlists.isEmpty();
         empty.setVisibility(noItems ? View.VISIBLE : View.GONE);
         if (tab == 0) {
-            empty.setText(allSongs.isEmpty()
+            empty.setText(Language.text(this, allSongs.isEmpty()
                     ? "Keine Songs gefunden.\nLege MP3-Dateien auf das Handy und erlaube den Zugriff auf Audiodateien."
-                    : "Keine passenden Songs gefunden.");
+                    : "Keine passenden Songs gefunden."));
         } else {
-            empty.setText("Noch keine Playlists.\nTippe unten auf „Neue Playlist“.");
+            empty.setText(Language.text(this, "Noch keine Playlists.\nTippe unten auf „Neue Playlist“."));
         }
     }
 
@@ -479,7 +492,7 @@ public class MainActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull SongAdapter.VH h, int i) {
             PlaylistStore.Playlist p = playlists.get(i);
             h.title.setText(p.name);
-            h.artist.setText(p.songs.size() + " Titel");
+            h.artist.setText(p.songs.size() + " " + Language.text(MainActivity.this, "Titel"));
             h.newBadge.setVisibility(View.GONE);
             h.cover.setPadding(10, 10, 10, 10);
             h.cover.setImageTintList(ColorStateList.valueOf(getColor(R.color.text)));
@@ -488,15 +501,18 @@ public class MainActivity extends AppCompatActivity {
                     new Intent(MainActivity.this, PlaylistActivity.class).putExtra("id", p.id)));
             h.more.setOnClickListener(v -> {
                 PopupMenu m = new PopupMenu(MainActivity.this, v);
-                m.getMenu().add(0, 1, 0, "Umbenennen");
-                m.getMenu().add(0, 2, 1, "Löschen");
+                m.getMenu().add(0, 1, 0, Language.text(MainActivity.this, "Umbenennen"));
+                m.getMenu().add(0, 2, 1, Language.text(MainActivity.this, "Löschen"));
                 m.setOnMenuItemClickListener(item -> {
                     if (item.getItemId() == 1) {
-                        Ui.promptName(MainActivity.this, "Umbenennen", p.name, n -> { p.name = n; store.update(p); reloadPlaylists(); });
+                        Ui.promptName(MainActivity.this, Language.text(MainActivity.this, "Umbenennen"), p.name, n -> { p.name = n; store.update(p); reloadPlaylists(); });
                     } else {
-                        new MaterialAlertDialogBuilder(MainActivity.this).setTitle("„" + p.name + "“ löschen?")
-                                .setPositiveButton("Löschen", (d, w) -> { store.delete(p.id); reloadPlaylists(); })
-                                .setNegativeButton("Abbrechen", null).show();
+                        String deleteTitle = "de".equals(Language.current(MainActivity.this))
+                                ? "„" + p.name + "“ löschen?"
+                                : "Delete “" + p.name + "”?";
+                        new MaterialAlertDialogBuilder(MainActivity.this).setTitle(deleteTitle)
+                                .setPositiveButton(Language.text(MainActivity.this, "Löschen"), (d, w) -> { store.delete(p.id); reloadPlaylists(); })
+                                .setNegativeButton(Language.text(MainActivity.this, "Abbrechen"), null).show();
                     }
                     return true;
                 });

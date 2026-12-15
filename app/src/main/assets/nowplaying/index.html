@@ -188,14 +188,14 @@ body,#title,#clock,.sheet h3{font-family:var(--font,-apple-system,BlinkMacSystem
   <div class="artwrap">
     <img id="art" alt="" crossorigin="anonymous">
     <div id="disc"></div>
-    <div id="idle" hidden>Nichts läuft gerade.<br>Tippe in der Bibliothek auf einen Song.</div>
+    <div id="idle" hidden>Nothing is playing.<br>Choose a song from your library.</div>
   </div>
   <div class="side">
     <div class="meta">
       <div class="txt"><div id="title"><span>—</span></div><div id="artist">&nbsp;</div><div id="album"></div></div>
       <div class="tools chrome">
-      <button class="iconbtn" id="closebtn" aria-label="Zurück zur Bibliothek"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
-      <button class="iconbtn" id="libbtn" aria-label="Warteschlange"><svg viewBox="0 0 24 24"><path d="M3 5h13v2H3zm0 5h13v2H3zm0 5h8v2H3zm15-6v7.3a3 3 0 1 0 2 2.7V11h2V9z"/></svg></button>
+      <button class="iconbtn" id="closebtn" aria-label="Back to library"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
+      <button class="iconbtn" id="libbtn" aria-label="Queue"><svg viewBox="0 0 24 24"><path d="M3 5h13v2H3zm0 5h13v2H3zm0 5h8v2H3zm15-6v7.3a3 3 0 1 0 2 2.7V11h2V9z"/></svg></button>
       <button class="iconbtn" id="setbtn" aria-label="Settings (S)"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
       <button class="iconbtn" id="fs" aria-label="Fullscreen (F)" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
       <button class="iconbtn" id="menu" aria-label="Menu" aria-haspopup="menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -275,11 +275,11 @@ body,#title,#clock,.sheet h3{font-family:var(--font,-apple-system,BlinkMacSystem
 <style>#dragbar{display:none}.app #dragbar{display:block;position:fixed;top:0;left:0;right:0;height:22px;-webkit-app-region:drag;z-index:4}</style>
 <div id="dragbar"></div>
 <div id="scrim"></div>
-<section class="sheet" id="lib" aria-label="Warteschlange">
+<section class="sheet" id="lib" aria-label="Queue">
   <div class="grab"></div>
   <div class="sh-head">
     <button class="iconbtn" id="libback" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
-    <h3 id="libtitle">Warteschlange</h3>
+    <h3 id="libtitle">Queue</h3>
     <button class="iconbtn" id="libclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg></button>
   </div>
   <div class="sh-body" id="libbody"></div>
@@ -458,7 +458,7 @@ window.NP = {
   // t = { id, title, artist, album, dur, cover(data URL) } read from the audio file's own tags, or null
   track(t) {
     $('#idle').hidden = !!t;
-    if (!t) { S.id = null; S.playing = false; setPlaying(false); setTitle('Nichts l\u00e4uft'); $('#artist').textContent = ' '; $('#album').textContent = ''; return; }
+    if (!t) { S.id = null; S.playing = false; setPlaying(false); setTitle('Nothing playing'); $('#artist').textContent = ' '; $('#album').textContent = ''; return; }
     if (t.id !== S.id) {
       S.id = t.id; S.prog = 0; S.at = performance.now();
       setTitle(t.title); $('#artist').textContent = t.artist || ''; $('#album').textContent = t.album || '';
@@ -541,7 +541,7 @@ function openMenu() {
   else items.push(['tempo', 'Set the tempo by tapping']);
   if (win) items.push(['close', isWidget ? 'Close' : 'Close Now Playing']);
   if (!isWidget && !isMobile && document.fullscreenEnabled) items.push(['fs', 'Fullscreen (F)']);
-  items.push(['back', 'Zurück zur Bibliothek'], ['credits', 'Credits']);
+  items.push(['back', 'Back to library'], ['credits', 'Credits']);
   m.innerHTML = items.map(([k, l]) => `<button role="menuitem" data-a="${k}"${k === 'out' || k === 'close' ? ' class="warn"' : ''}>${l}</button>`).join('');
   const r = $('#menu').getBoundingClientRect();
   m.style.top = Math.max(6, Math.min(innerHeight - 20 - items.length * 44, r.bottom + 8)) + 'px';
@@ -551,7 +551,7 @@ function openMenu() {
     const a = b.dataset.a;
     m.hidden = true;
     if (a === 'back') { cmd('close'); return; }
-    if (a === 'credits') { toast('Visualizer-Design: Luca.Dev'); return; }
+    if (a === 'credits') { toast('Visualizer design: Luca.Dev'); return; }
     if (a === 'full') { leaveWidget(); return; }
     if (a === 'widget') { enterWidget(); return; }
     if (a === 'record') { explainRecord(); return; }
@@ -693,9 +693,9 @@ function closeLib() { libOpen = false; $('#lib').classList.remove('open'); $('#s
 $('#libbtn').onclick = () => libOpen ? closeLib() : openLib();
 $('#libclose').onclick = closeLib; $('#scrim').onclick = closeLib;
 function showQueue() {
-  $('#libtitle').textContent = 'Warteschlange'; $('#libback').hidden = true;
+  $('#libtitle').textContent = 'Queue'; $('#libback').hidden = true;
   const body = $('#libbody');
-  if (!QUEUE.items.length) { body.innerHTML = '<div class="msg">Keine Songs in der Warteschlange.</div>'; return; }
+  if (!QUEUE.items.length) { body.innerHTML = '<div class="msg">No songs in the queue.</div>'; return; }
   body.innerHTML = QUEUE.items.map((t, i) => `<button class="row${i === QUEUE.idx ? ' now' : ''}" data-i="${i}"><div class="ph">${NOTE}</div><div class="t"><div class="n">${esc(t.t)}</div><div class="s">${esc(t.a)}</div></div></button>`).join('');
   body.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { cmd('jump:' + b.dataset.i); if (innerWidth < 900) closeLib(); });
   const cur = body.querySelector('.now'); if (cur) cur.scrollIntoView({ block: 'center' });
@@ -857,7 +857,7 @@ function renderSet() {
       Object.assign(cfg, DEF, { accent: cfg.accent }, p[3], { preset: p[0] }); saveCfg(); applyCfg(); renderSet(); toast(p[1] + ' reset');
     };
     $('#resetcfg').onclick = () => { Object.keys(looks).forEach(k => delete looks[k]); Object.assign(cfg, DEF, { preset: 'classic' }); saveCfg(); applyCfg(); renderSet(); toast('Back to defaults'); };
-    body.insertAdjacentHTML('beforeend', '<div class="credit">Visualizer-Design von <b>Luca.Dev</b><br>github.com/lkohberg/NowPlaying</div>');
+    body.insertAdjacentHTML('beforeend', '<div class="credit">Visualizer design by <b>Luca.Dev</b><br>github.com/lkohberg/NowPlaying</div>');
   }
   body.scrollTop = keep;
   body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {

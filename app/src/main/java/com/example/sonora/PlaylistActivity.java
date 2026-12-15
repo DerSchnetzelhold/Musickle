@@ -28,6 +28,7 @@ public class PlaylistActivity extends AppCompatActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_playlist);
+        Language.localize(findViewById(android.R.id.content), this);
         store = new PlaylistStore(this);
         playlist = store.get(getIntent().getStringExtra("id"));
         if (playlist == null) { finish(); return; }
@@ -41,10 +42,10 @@ public class PlaylistActivity extends AppCompatActivity {
         bar = new PlayerBar(this, id -> adapter.setCurrent(id));
 
         adapter = new SongAdapter(songs, true, new SongAdapter.Callbacks() {
-            @Override public void onClick(int pos) { bar.play(songs, pos, playlist.id); startActivity(new Intent(PlaylistActivity.this, NowPlayingActivity.class)); } // ab hier läuft die Playlist weiter
+            @Override public void onClick(int pos) { bar.play(songs, pos, playlist.id); } // ab hier läuft die Playlist weiter
             @Override public void onMore(View a, int pos) {
                 PopupMenu m = new PopupMenu(PlaylistActivity.this, a);
-                m.getMenu().add("Aus Playlist entfernen");
+                m.getMenu().add(Language.text(PlaylistActivity.this, "Aus Playlist entfernen"));
                 m.setOnMenuItemClickListener(i -> { songs.remove(pos); adapter.notifyItemRemoved(pos); persist(); return true; });
                 m.show();
             }

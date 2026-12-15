@@ -32,7 +32,7 @@ public class SyncActivity extends AppCompatActivity {
                     getContentResolver().takePersistableUriPermission(uri,
                             Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
                 } catch (Exception e) {
-                    Toast.makeText(this, "Zugriff konnte nicht gespeichert werden", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, Language.text(this, "Zugriff konnte nicht gespeichert werden"), Toast.LENGTH_LONG).show();
                     return;
                 }
                 // alte Freigabe freigeben
@@ -51,6 +51,7 @@ public class SyncActivity extends AppCompatActivity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_sync);
+        Language.localize(findViewById(android.R.id.content), this);
         etFolder = findViewById(R.id.etFolder);
         cbAuto = findViewById(R.id.cbAuto);
         cbAll = findViewById(R.id.cbAll);
@@ -72,15 +73,15 @@ public class SyncActivity extends AppCompatActivity {
             try {
                 picker.launch(i);
             } catch (Exception e) {
-                Toast.makeText(this, "Kein Dateiauswahl-Dialog verfügbar", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, Language.text(this, "Kein Dateiauswahl-Dialog verfügbar"), Toast.LENGTH_LONG).show();
             }
         });
         btn.setOnClickListener(v -> syncNow());
-        if (SyncManager.isRunning()) { btn.setEnabled(false); log("Ein Sync läuft bereits …"); }
+        if (SyncManager.isRunning()) { btn.setEnabled(false); log(Language.text(this, "Ein Sync läuft bereits …")); }
     }
 
     private void showLocation() {
-        if (treeUri.isEmpty()) { tvLocation.setText("Noch kein Speicherort gewählt."); return; }
+        if (treeUri.isEmpty()) { tvLocation.setText(Language.text(this, "Noch kein Speicherort gewählt.")); return; }
         boolean granted = false;
         for (UriPermission p : getContentResolver().getPersistedUriPermissions()) {
             if (p.getUri().toString().equals(treeUri) && p.isReadPermission() && p.isWritePermission()) granted = true;
@@ -94,7 +95,7 @@ public class SyncActivity extends AppCompatActivity {
                 if (c != null && c.moveToFirst()) name = c.getString(0);
             }
         } catch (Exception ignored) { }
-        tvLocation.setText((granted ? "✓ Speicherort: " : "⚠ Zugriff fehlt, bitte neu wählen: ")
+        tvLocation.setText(Language.text(this, granted ? "✓ Speicherort: " : "⚠ Zugriff fehlt, bitte neu wählen: ")
                 + (name != null ? name : treeUri));
     }
 
@@ -113,11 +114,11 @@ public class SyncActivity extends AppCompatActivity {
     private void syncNow() {
         save();
         if (!SyncSettings.load(this).configured()) {
-            Toast.makeText(this, "Bitte zuerst einen Speicherort wählen", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Language.text(this, "Bitte zuerst einen Speicherort wählen"), Toast.LENGTH_LONG).show();
             return;
         }
         if (!SyncManager.online(this)) {
-            Toast.makeText(this, "Keine Internetverbindung", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Language.text(this, "Keine Internetverbindung"), Toast.LENGTH_SHORT).show();
             return;
         }
         tvLog.setText("");
@@ -130,7 +131,7 @@ public class SyncActivity extends AppCompatActivity {
                 btn.setEnabled(true);
             }
         });
-        if (!started) log("Ein Sync läuft bereits …");
+        if (!started) log(Language.text(this, "Ein Sync läuft bereits …"));
     }
 
     @Override protected void onStart() { super.onStart(); alive = true; }

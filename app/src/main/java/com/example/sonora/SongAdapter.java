@@ -60,7 +60,9 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
 
     @NonNull @Override
     public VH onCreateViewHolder(@NonNull ViewGroup p, int t) {
-        return new VH(LayoutInflater.from(p.getContext()).inflate(R.layout.item_song, p, false));
+        View item = LayoutInflater.from(p.getContext()).inflate(R.layout.item_song, p, false);
+        Language.localize(item, p.getContext());
+        return new VH(item);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -68,7 +70,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int i) {
         Song s = songs.get(i);
         h.title.setText(s.title);
-        h.artist.setText(s.artist);
+        h.artist.setText(Language.text(h.itemView.getContext(), s.artist));
         bindArtwork(h.cover, s.id);
         h.newBadge.setVisibility(s.syncedAt > 0 ? View.VISIBLE : View.GONE);
         boolean playing = String.valueOf(s.id).equals(currentId);

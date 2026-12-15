@@ -35,13 +35,14 @@ public class Ui {
                     String n = et.getText().toString().trim();
                     if (!n.isEmpty()) onOk.accept(n);
                 })
-                .setNegativeButton("Abbrechen", null).show();
+                .setNegativeButton(Language.text(ctx, "Abbrechen"), null).show();
     }
 
     public static void addToPlaylist(Context ctx, Song song) {
         PlaylistStore store = new PlaylistStore(ctx);
         List<PlaylistStore.Playlist> lists = store.all();
         View content = LayoutInflater.from(ctx).inflate(R.layout.dialog_add_to_playlist, null);
+        Language.localize(content, ctx);
         TextView songTitle = content.findViewById(R.id.dialogSongTitle);
         LinearLayout playlistContainer = content.findViewById(R.id.dialogPlaylistContainer);
         songTitle.setText(song.title);
@@ -49,7 +50,7 @@ public class Ui {
 
         if (lists.isEmpty()) {
             TextView empty = new TextView(ctx);
-            empty.setText("Noch keine Playlists vorhanden.");
+            empty.setText(Language.text(ctx, "Noch keine Playlists vorhanden."));
             empty.setTextColor(ContextCompat.getColor(ctx, R.color.text2));
             empty.setTextSize(14);
             empty.setGravity(Gravity.CENTER);
@@ -63,7 +64,7 @@ public class Ui {
 
         content.findViewById(R.id.btnCreatePlaylist).setOnClickListener(v -> {
             dialog.dismiss();
-            promptName(ctx, "Neue Playlist", "", n -> add(ctx, store, store.create(n), song.id));
+            promptName(ctx, Language.text(ctx, "Neue Playlist"), "", n -> add(ctx, store, store.create(n), song.id));
         });
         dialog.show();
     }
@@ -106,8 +107,9 @@ public class Ui {
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         TextView detail = new TextView(ctx);
-        detail.setText(alreadyAdded ? "Song bereits enthalten"
-                : playlist.songs.size() + (playlist.songs.size() == 1 ? " Song" : " Songs"));
+        detail.setText(alreadyAdded ? Language.text(ctx, "Song bereits enthalten")
+                : playlist.songs.size() + " "
+                + Language.text(ctx, playlist.songs.size() == 1 ? "Song" : "Songs"));
         detail.setTextColor(ContextCompat.getColor(ctx, alreadyAdded ? R.color.accent : R.color.text2));
         detail.setTextSize(12);
         labels.addView(name);
@@ -130,12 +132,14 @@ public class Ui {
 
     private static void add(Context ctx, PlaylistStore store, PlaylistStore.Playlist p, long songId) {
         if (p.songs.contains(songId)) {
-            Toast.makeText(ctx, "Bereits in „" + p.name + "“ enthalten", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, Language.text(ctx, "Bereits in „") + p.name
+                    + Language.text(ctx, "“ enthalten"), Toast.LENGTH_SHORT).show();
             return;
         }
         p.songs.add(songId);
         store.update(p);
-        Toast.makeText(ctx, "Zu „" + p.name + "“ hinzugefügt", Toast.LENGTH_SHORT).show();
+        Toast.makeText(ctx, Language.text(ctx, "Zu „") + p.name
+                + Language.text(ctx, "“ hinzugefügt"), Toast.LENGTH_SHORT).show();
     }
 
     private static int dp(Context ctx, int value) {
@@ -147,6 +151,7 @@ public class Ui {
         List<Song> candidates = new ArrayList<>();
         for (Song s : library) if (!existing.contains(s.id)) candidates.add(s);
         View content = LayoutInflater.from(ctx).inflate(R.layout.dialog_pick_songs, null);
+        Language.localize(content, ctx);
         SearchView search = content.findViewById(R.id.songPickerSearch);
         TextView selectionCount = content.findViewById(R.id.songPickerCount);
         TextView empty = content.findViewById(R.id.songPickerEmpty);
@@ -156,8 +161,8 @@ public class Ui {
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
                 .setView(content)
-                .setNegativeButton("Abbrechen", null)
-                .setPositiveButton("Hinzufügen (0)", (d, w) -> {
+                .setNegativeButton(Language.text(ctx, "Abbrechen"), null)
+                .setPositiveButton(Language.text(ctx, "Hinzufügen (0)"), (d, w) -> {
                     List<Song> chosen = new ArrayList<>();
                     for (Song song : candidates) if (selected.contains(song.id)) chosen.add(song);
                     onOk.accept(chosen);
@@ -180,15 +185,15 @@ public class Ui {
                 }));
                 visibleCount++;
             }
-            selectionCount.setText(selectionLabel(selected.size()));
+            selectionCount.setText(selectionLabel(ctx, selected.size()));
             empty.setVisibility(visibleCount == 0 ? View.VISIBLE : View.GONE);
             scroll.setVisibility(visibleCount == 0 ? View.GONE : View.VISIBLE);
             if (candidates.isEmpty()) {
                 empty.setText(library.isEmpty()
-                        ? "Deine Musikbibliothek ist noch leer."
-                        : "Alle Songs sind bereits in dieser Playlist.");
+                        ? Language.text(ctx, "Deine Musikbibliothek ist noch leer.")
+                        : Language.text(ctx, "Alle Songs sind bereits in dieser Playlist."));
             } else {
-                empty.setText("Keine passenden Songs gefunden.");
+                empty.setText(Language.text(ctx, "Keine passenden Songs gefunden."));
             }
             if (dialog.isShowing()) {
                 updateSongPickerSelection(dialog, selectionCount, selected.size());
@@ -196,7 +201,7 @@ public class Ui {
         };
 
         search.setIconifiedByDefault(false);
-        search.setQueryHint("Titel, Interpret oder Datei suchen");
+        search.setQueryHint(Language.text(ctx, "Titel, Interpret oder Datei suchen"));
         search.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override public boolean onQueryTextSubmit(String query) {
                 render.run();
@@ -211,7 +216,7 @@ public class Ui {
         render.run();
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    .setText("Hinzufügen (" + selected.size() + ")");
+                    .setText(Language.text(ctx, "Hinzufügen") + " (" + selected.size() + ")");
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setEnabled(!selected.isEmpty());
             android.view.Window window = dialog.getWindow();
@@ -224,13 +229,15 @@ public class Ui {
     }
 
     private static void updateSongPickerSelection(AlertDialog dialog, TextView countView, int count) {
-        countView.setText(selectionLabel(count));
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText("Hinzufügen (" + count + ")");
+        countView.setText(selectionLabel(countView.getContext(), count));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setText(Language.text(dialog.getContext(), "Hinzufügen") + " (" + count + ")");
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(count > 0);
     }
 
-    private static String selectionLabel(int count) {
-        return count == 1 ? "1 Song ausgewählt" : count + " Songs ausgewählt";
+    private static String selectionLabel(Context context, int count) {
+        return count == 1 ? Language.text(context, "1 Song ausgewählt")
+                : count + " " + Language.text(context, "Songs ausgewählt");
     }
 
     private static View songSelectionRow(Context ctx, Song song, Set<Long> selected, Runnable onChanged) {
@@ -267,7 +274,7 @@ public class Ui {
         title.setSingleLine(true);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         TextView artist = new TextView(ctx);
-        artist.setText(song.artist);
+        artist.setText(Language.text(ctx, song.artist));
         artist.setTextColor(ContextCompat.getColor(ctx, R.color.text2));
         artist.setTextSize(12);
         artist.setSingleLine(true);

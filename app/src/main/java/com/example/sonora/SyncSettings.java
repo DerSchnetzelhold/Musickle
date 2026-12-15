@@ -10,7 +10,7 @@ import java.util.Map;
 public class SyncSettings {
     public static final String DEFAULT_FOLDER = "Sonora-Musik";
     private static final String NEW_SONG_PREFIX = "newSyncedSong:";
-    private static final long NEW_SONG_DURATION_MS = 7L * 24 * 60 * 60 * 1000;
+    private static final long NEW_SONG_DURATION_MS = 24L * 60 * 60 * 1000;
 
     /** Vom Nutzer gewählter Speicherort (z. B. Google Drive), als Tree-URI. */
     public String treeUri = "";

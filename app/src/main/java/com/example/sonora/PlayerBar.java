@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.ProgressBar;
 import androidx.core.content.ContextCompat;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
@@ -44,6 +45,7 @@ public class PlayerBar {
     private TextView homeTitle, homeArtist;
     private ImageButton homePlay;
     private View homeTrackInfo;
+    private ProgressBar homeProgress;
 
     public PlayerBar(Activity a, Listener l) {
         act = a; listener = l;
@@ -124,8 +126,10 @@ public class PlayerBar {
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             if (c != null && !dragging) {
-                seek.setProgress((int) Math.max(0, c.getCurrentPosition()));
-                pos.setText(fmt(c.getCurrentPosition()));
+                long position = Math.max(0, c.getCurrentPosition());
+                seek.setProgress((int) position);
+                pos.setText(fmt(position));
+                updateHomeProgress(position, c.getDuration());
             }
             handler.postDelayed(this, 500);
         }
@@ -135,25 +139,30 @@ public class PlayerBar {
         if (c == null) return;
         MediaItem item = c.getCurrentMediaItem();
         if (item != null) {
-            title.setText(item.mediaMetadata.title == null ? "Unbekannter Titel" : item.mediaMetadata.title);
-            artist.setText(item.mediaMetadata.artist == null ? "" : item.mediaMetadata.artist);
+            title.setText(item.mediaMetadata.title == null
+                    ? Language.text(act, "Unbekannter Titel") : item.mediaMetadata.title);
+            artist.setText(item.mediaMetadata.artist == null ? ""
+                    : Language.text(act, item.mediaMetadata.artist.toString()));
         } else {
-            title.setText("Nichts ausgewählt");
+            title.setText(Language.text(act, "Nichts ausgewählt"));
             artist.setText("");
         }
         long d = c.getDuration();
         if (d != C.TIME_UNSET && d > 0) { seek.setMax((int) d); dur.setText(fmt(d)); }
+        updateHomeProgress(c.getCurrentPosition(), d);
         btnPlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
         btnCompactPlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
         if (homePlay != null) {
             homePlay.setImageResource(c.isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
-            homePlay.setContentDescription(c.isPlaying() ? "Wiedergabe pausieren" : "Wiedergabe fortsetzen");
+            homePlay.setContentDescription(Language.text(act,
+                    c.isPlaying() ? "Wiedergabe pausieren" : "Wiedergabe fortsetzen"));
         }
         if (homeTitle != null) {
             homeTitle.setText(item == null || item.mediaMetadata.title == null
-                    ? "Noch nichts läuft" : item.mediaMetadata.title);
+                    ? Language.text(act, "Noch nichts läuft") : item.mediaMetadata.title);
             homeArtist.setText(item == null || item.mediaMetadata.artist == null
-                    ? "Wähle einen Song aus deiner Bibliothek" : item.mediaMetadata.artist);
+                    ? Language.text(act, "Wähle einen Song aus deiner Bibliothek")
+                    : Language.text(act, item.mediaMetadata.artist.toString()));
         }
         int on = act.getColor(R.color.accent), off = act.getColor(R.color.text2);
         btnShuffle.setImageTintList(ColorStateList.valueOf(c.getShuffleModeEnabled() ? on : off));
@@ -178,11 +187,22 @@ public class PlayerBar {
      *  sourceId kennzeichnet die Quelle (z. B. Playlist-ID), damit Änderungen live übernommen werden können. */
     public void play(List<Song> songs, int index, String sourceId) {
         if (c == null || index < 0 || index >= songs.size()) return;
+        String selectedId = String.valueOf(songs.get(index).id);
+        MediaItem currentItem = c.getCurrentMediaItem();
+        if (currentItem != null && currentItem.mediaId.equals(selectedId)) {
+            openNowPlaying();
+            return;
+        }
         List<MediaItem> items = new ArrayList<>();
         for (Song s : songs) items.add(toItem(s, sourceId));
         c.setMediaItems(items, index, 0);
         c.prepare();
         c.play();
+        if (PlaybackSettings.openVisualizerOnPlay(act)) openNowPlaying();
+    }
+
+    private void openNowPlaying() {
+        act.startActivity(new Intent(act, NowPlayingActivity.class));
     }
 
     private String currentSource() {
@@ -233,11 +253,12 @@ public class PlayerBar {
     }
 
     public void bindHomePlayer(TextView homeTitle, TextView homeArtist, ImageButton homePlay,
-                               View homeTrackInfo, Runnable onEmpty) {
+                               View homeTrackInfo, ProgressBar homeProgress, Runnable onEmpty) {
         this.homeTitle = homeTitle;
         this.homeArtist = homeArtist;
         this.homePlay = homePlay;
         this.homeTrackInfo = homeTrackInfo;
+        this.homeProgress = homeProgress;
         homePlay.setOnClickListener(v -> togglePlayback());
         View.OnClickListener openCurrent = v -> {
             if (hasCurrentTrack()) act.startActivity(new Intent(act, NowPlayingActivity.class));
@@ -245,6 +266,13 @@ public class PlayerBar {
         };
         homeTrackInfo.setOnClickListener(openCurrent);
         refresh();
+    }
+
+    private void updateHomeProgress(long position, long duration) {
+        if (homeProgress == null) return;
+        int progress = duration == C.TIME_UNSET || duration <= 0
+                ? 0 : (int) Math.min(1000, Math.max(0, position * 1000 / duration));
+        homeProgress.setProgress(progress);
     }
 
     public void setVisible(boolean visible) {
