@@ -2,7 +2,7 @@
 
 <img src="app/src/main/res/drawable-nodpi/launcher_logo.png" width="120" alt="Sonora logo">
 
-# Sonora
+# 🎧 Sonora – Your Music. Your Rules.
 
 **A modern Android music player for playing and organizing your local music files.**
 
@@ -17,12 +17,17 @@
 
 ## About
 
-Sonora plays the music that is already on your phone. No streaming, no account,
-no ads. It scans your audio files, lets you build playlists, keeps playing in
-the background and shows a full-screen **audio visualizer** that reacts to your
-music. The app opens on a custom home screen, with quick access to your library,
-the current song and listening statistics. If you want, it can also sync your
-songs and playlists between devices through a cloud folder such as Google Drive.
+Tired of ads, subscriptions, and unnecessary accounts just to listen to music you already own?
+
+**Sonora is a simple, privacy-focused music player that puts you in control of your music.**
+
+It plays audio files stored directly on your device – no streaming services, no accounts, no ads, and no internet connection required.
+
+Sonora automatically scans your local music library and lets you organize your collection with custom playlists. Enjoy seamless background playback, an immersive full-screen audio visualizer that reacts to your music, and a personalized home screen with quick access to your library, currently playing tracks, and listening statistics.
+
+Want to keep your music in sync across multiple devices? Sonora also offers optional cloud synchronization through folders such as Google Drive.
+
+**Your music should be yours. Sonora makes it that simple.**
 
 > The app's interface is currently in **German**.
 
@@ -177,8 +182,6 @@ More details are in [`NOTICE.md`](NOTICE.md).
 Issues are welcome.
 
 1. Open an [issue](https://github.com/DerSchnetzelhold/Sonora/issues) to report a bug or suggest a feature
-2. Fork the repo and create a branch (`git checkout -b feature/my-feature`)
-3. Commit your changes and open a pull request
 
 ## License
 
