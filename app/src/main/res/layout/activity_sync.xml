@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="14dp"
-                    android:text="Wähle einen Cloud-Ordner, zum Beispiel in Google Drive. Sonora gleicht dort Songs und Playlists ab."
+                    android:text="Wähle einen Cloud-Ordner, zum Beispiel in Google Drive. Musickle gleicht dort Songs und Playlists ab."
                     android:textColor="@color/text2"
                     android:textSize="13sp" />
 

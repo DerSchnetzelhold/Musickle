@@ -63,8 +63,8 @@ public final class Language {
         add("Keine Songs gefunden.", "No songs found.");
         add("Halte deine Musik auf allen Geräten aktuell.", "Keep your music up to date on all your devices.");
         add("Speicherort", "Storage location");
-        add("Wähle einen Cloud-Ordner, zum Beispiel in Google Drive. Sonora gleicht dort Songs und Playlists ab.",
-                "Choose a cloud folder, such as one in Google Drive. Sonora syncs songs and playlists there.");
+        add("Wähle einen Cloud-Ordner, zum Beispiel in Google Drive. Musickle gleicht dort Songs und Playlists ab.",
+                "Choose a cloud folder, such as one in Google Drive. Musickle syncs songs and playlists there.");
         add("Name des Musikordners", "Music folder name");
         add("Cloud-Ordner auswählen", "Choose cloud folder");
         add("Sync-Einstellungen", "Sync settings");
@@ -107,10 +107,10 @@ public final class Language {
         add("Unbekannt", "Unknown");
         add("Visualizer im Takt der Musik", "Visualizer in sync with the music");
         add("Damit die Anzeige echt auf die Musik reagiert, verlangt Android für die Audio-Analyse die "
-                        + "Berechtigung „Mikrofon“. Sonora nimmt nichts auf und hat keinen Internetzugriff. "
+                        + "Berechtigung „Mikrofon“. Musickle nimmt nichts auf und hat keinen Internetzugriff. "
                         + "Ohne Erlaubnis läuft die Anzeige mit einem Beat, den du selbst antippen kannst.",
                 "For the visualizer to react to your music, Android requires microphone permission for audio analysis. "
-                        + "Sonora does not record anything and has no internet access. Without permission, you can tap "
+                        + "Musickle does not record anything and has no internet access. Without permission, you can tap "
                         + "along to set the beat yourself.");
         add("Erlauben", "Allow");
         add("Nein danke", "No thanks");

@@ -347,7 +347,7 @@ public class SyncManager {
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
         }
 
-        /** Speichert die Datei im Musikordner (Music/Sonora) und gibt die MediaStore-ID zurück (oder -1). */
+        /** Speichert die Datei im Musikordner (Music/Musickle) und gibt die MediaStore-ID zurück (oder -1). */
         long saveDownload(Doc d) throws Exception {
             String name = d.name;
             String mime = mimeFor(name);
@@ -356,7 +356,7 @@ public class SyncManager {
                 v.put(MediaStore.Audio.Media.DISPLAY_NAME, name);
                 v.put(MediaStore.Audio.Media.TITLE, name.replaceFirst("\\.[^.]+$", ""));
                 v.put(MediaStore.Audio.Media.MIME_TYPE, mime);
-                v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Sonora");
+                v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Musickle");
                 v.put(MediaStore.Audio.Media.IS_MUSIC, 1);
                 v.put(MediaStore.Audio.Media.IS_PENDING, 1);
                 Uri u = cr.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
@@ -376,7 +376,7 @@ public class SyncManager {
                 if (ContextCompat.checkSelfPermission(app, Manifest.permission.WRITE_EXTERNAL_STORAGE)
                         != PackageManager.PERMISSION_GRANTED)
                     throw new IOException(Language.text(app, "Schreibrecht für Speicher fehlt"));
-                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Sonora");
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Musickle");
                 if (!dir.exists() && !dir.mkdirs()) throw new IOException(Language.text(app, "Ordner konnte nicht angelegt werden"));
                 File out = new File(dir, name);
                 try (InputStream in = cr.openInputStream(docUri(d.id)); OutputStream os = new FileOutputStream(out)) {

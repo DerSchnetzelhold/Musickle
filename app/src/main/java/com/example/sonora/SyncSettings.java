@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Einstellungen für den Cloud-Sync (lokal in den SharedPreferences). */
 public class SyncSettings {
-    public static final String DEFAULT_FOLDER = "Sonora-Musik";
+    public static final String DEFAULT_FOLDER = "Musickle-Musik";
     private static final String NEW_SONG_PREFIX = "newSyncedSong:";
     private static final long NEW_SONG_DURATION_MS = 24L * 60 * 60 * 1000;
 

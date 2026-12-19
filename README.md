@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="app/src/main/res/drawable-nodpi/launcher_logo.png" width="120" alt="Sonora logo">
+<img src="app/src/main/res/drawable-nodpi/launcher_logo.png" width="120" alt="Musickle logo">
 
-# 🎧 Sonora – Your Music. Your Rules.
+# 🎧 Musickle – Your Music. Your Rules.
 
 **A modern Android music player for playing and organizing your local music files.**
 
@@ -19,15 +19,15 @@
 
 Tired of ads, subscriptions, and unnecessary accounts just to listen to music you already own?
 
-**Sonora is a simple, privacy-focused music player that puts you in control of your music.**
+**Musickle is a simple, privacy-focused music player that puts you in control of your music.**
 
 It plays audio files stored directly on your device – no streaming services, no accounts, no ads, and no internet connection required.
 
-Sonora automatically scans your local music library and lets you organize your collection with custom playlists. Enjoy background playback, an immersive full-screen audio visualizer, and a personalized home screen with quick access to your library, currently playing tracks, and listening statistics.
+Musickle automatically scans your local music library and lets you organize your collection with custom playlists. Enjoy background playback, an immersive full-screen audio visualizer, and a personalized home screen with quick access to your library, currently playing tracks, and listening statistics.
 
-Want to keep your music in sync across multiple devices? Sonora also offers optional cloud synchronization through folders such as Google Drive.
+Want to keep your music in sync across multiple devices? Musickle also offers optional cloud synchronization through folders such as Google Drive.
 
-**Your music should be yours. Sonora makes it that simple.**
+**Your music should be yours. Musickle makes it that simple.**
 
 The interface is available in **English and German**. English is the default; choose a language in **Settings**. Your choice is saved on the device.
 
@@ -82,7 +82,7 @@ The interface is available in **English and German**. English is the default; ch
 - Optional automatic sync when an internet connection becomes available
   (at most every 5 minutes)
 - Newly synced songs are highlighted with a **NEW** badge for one day
-- Sonora itself never connects to the internet or sees your login. The
+- Musickle itself never connects to the internet or sees your login. The
   storage app (e.g. Google Drive) does the transfer
 
 ### ⚙️ Settings
@@ -97,7 +97,7 @@ The interface is available in **English and German**. English is the default; ch
 - ✅ The visualizer's web view blocks all network loads and runs from local assets
 - ✅ Your music stays on your device (or in the cloud folder you choose yourself)
 - ✅ The microphone permission is only used for Android's audio analysis.
-  **Sonora does not record anything**
+  **Musickle does not record anything**
 
 ## Permissions
 
@@ -176,10 +176,10 @@ The full-screen visualizer interface (`app/src/main/assets/nowplaying/index.html
 is based on **[NowPlaying](https://github.com/lkohberg/NowPlaying)** by
 **Luca.Dev**. Huge thanks for the beautiful design! 🙏
 
-It was adapted for Sonora:
+It was adapted for Musickle:
 
 - Removed the Spotify integration, online lyrics and web fonts, so it runs completely offline
-- Playback is controlled by Sonora's local player
+- Playback is controlled by Musickle's local player
 - Title and cover art are read directly from the audio file
 - The spectrum comes from the phone's audio output
 
@@ -198,7 +198,7 @@ Issues are welcome.
 
 ## License
 
-<!-- TODO: choose a license for Sonora's own code and add a LICENSE file.
+<!-- TODO: choose a license for Musickle's own code and add a LICENSE file.
      IMPORTANT: the original NowPlaying repository by Luca.Dev has no license file,
      so permission to redistribute the adapted visualizer should be clarified first. -->
 

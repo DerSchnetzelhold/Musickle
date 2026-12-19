@@ -220,7 +220,7 @@ public class NowPlayingActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(Language.text(this, "Visualizer im Takt der Musik"))
                 .setMessage(Language.text(this, "Damit die Anzeige echt auf die Musik reagiert, verlangt Android für die Audio-Analyse die "
-                        + "Berechtigung „Mikrofon“. Sonora nimmt nichts auf und hat keinen Internetzugriff. "
+                        + "Berechtigung „Mikrofon“. Musickle nimmt nichts auf und hat keinen Internetzugriff. "
                         + "Ohne Erlaubnis läuft die Anzeige mit einem Beat, den du selbst antippen kannst."))
                 .setPositiveButton(Language.text(this, "Erlauben"), (d, w) -> micPerm.launch(Manifest.permission.RECORD_AUDIO))
                 .setNegativeButton(Language.text(this, "Nein danke"), null)

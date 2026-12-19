@@ -19,10 +19,10 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class Ui {
@@ -157,15 +157,13 @@ public class Ui {
         TextView empty = content.findViewById(R.id.songPickerEmpty);
         LinearLayout rows = content.findViewById(R.id.songPickerRows);
         ScrollView scroll = content.findViewById(R.id.songPickerScroll);
-        Set<Long> selected = new HashSet<>();
+        Map<Long, Song> selected = new LinkedHashMap<>();
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(ctx)
                 .setView(content)
                 .setNegativeButton(Language.text(ctx, "Abbrechen"), null)
                 .setPositiveButton(Language.text(ctx, "Hinzufügen (0)"), (d, w) -> {
-                    List<Song> chosen = new ArrayList<>();
-                    for (Song song : candidates) if (selected.contains(song.id)) chosen.add(song);
-                    onOk.accept(chosen);
+                    onOk.accept(new ArrayList<>(selected.values()));
                 })
                 .create();
 
@@ -240,7 +238,7 @@ public class Ui {
                 : count + " " + Language.text(context, "Songs ausgewählt");
     }
 
-    private static View songSelectionRow(Context ctx, Song song, Set<Long> selected, Runnable onChanged) {
+    private static View songSelectionRow(Context ctx, Song song, Map<Long, Song> selected, Runnable onChanged) {
         LinearLayout row = new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -285,13 +283,13 @@ public class Ui {
 
         CheckBox checkBox = new CheckBox(ctx);
         checkBox.setButtonTintList(ContextCompat.getColorStateList(ctx, R.color.accent));
-        checkBox.setChecked(selected.contains(song.id));
+        checkBox.setChecked(selected.containsKey(song.id));
         checkBox.setClickable(false);
         row.addView(checkBox, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 48)));
         row.setOnClickListener(v -> {
-            if (selected.contains(song.id)) selected.remove(song.id);
-            else selected.add(song.id);
-            checkBox.setChecked(selected.contains(song.id));
+            if (selected.containsKey(song.id)) selected.remove(song.id);
+            else selected.put(song.id, song);
+            checkBox.setChecked(selected.containsKey(song.id));
             onChanged.run();
         });
         return row;
