@@ -15,6 +15,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -57,11 +58,13 @@ public class MainActivity extends AppCompatActivity {
     private BottomNavigationView bottomNavigation;
     private final List<Song> recentSongs = new ArrayList<>();
     private int tab = 0;
+    private int currentNavigationItem = R.id.navHome;
     private int statsPeriod = ListeningStats.YEAR;
     private boolean librarySearchOpen;
     private String languageAtCreation;
     private ConnectivityManager.NetworkCallback netCb;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable pendingStatsRefresh;
     private final BroadcastReceiver syncReceiver = new BroadcastReceiver() {
         @Override public void onReceive(android.content.Context context, Intent intent) {
             if (intent.getBooleanExtra("changed", false)) {
@@ -93,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
         homePlaylistCount = findViewById(R.id.homePlaylistCount);
         bottomNavigation = findViewById(R.id.bottomNavigation);
         bottomNavigation.setItemActiveIndicatorEnabled(false);
+        Ui.animateScreenEnter(findViewById(android.R.id.content));
         statsScreen = findViewById(R.id.statsScreen);
         listeningStats = new ListeningStats(this);
         statListeningTime = findViewById(R.id.statListeningTime);
@@ -121,6 +125,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnLibrarySearch).setOnClickListener(v -> {
             librarySearchOpen = true;
             songSearch.setVisibility(View.VISIBLE);
+            Ui.animateContentChange(songSearch);
             findViewById(R.id.btnLibrarySearch).setVisibility(View.GONE);
             songSearch.setIconified(false);
             songSearch.requestFocus();
@@ -128,7 +133,9 @@ public class MainActivity extends AppCompatActivity {
         songSearch.setOnCloseListener(() -> {
             librarySearchOpen = false;
             songSearch.setVisibility(View.GONE);
-            findViewById(R.id.btnLibrarySearch).setVisibility(View.VISIBLE);
+            View searchButton = findViewById(R.id.btnLibrarySearch);
+            searchButton.setVisibility(View.VISIBLE);
+            Ui.animateContentChange(searchButton);
             return true;
         });
         View.OnClickListener openSync = v -> startActivity(new Intent(this, SyncActivity.class));
@@ -182,22 +189,23 @@ public class MainActivity extends AppCompatActivity {
 
         ((TabLayout) findViewById(R.id.tabs)).addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab t) {
+                int previousTab = tab;
                 tab = t.getPosition();
                 if (tab != 0) librarySearchOpen = false;
                 updateVisibility();
+                if (previousTab != tab) animateLibraryTabChange(previousTab, tab);
             }
             @Override public void onTabUnselected(TabLayout.Tab t) { }
             @Override public void onTabReselected(TabLayout.Tab t) { }
         });
         bottomNavigation.setOnItemSelectedListener(item -> {
-            boolean showHome = item.getItemId() == R.id.navHome;
-            boolean showLibrary = item.getItemId() == R.id.navLibrary;
-            homeScreen.setVisibility(showHome ? View.VISIBLE : View.GONE);
-            libraryScreen.setVisibility(showLibrary ? View.VISIBLE : View.GONE);
-            statsScreen.setVisibility(item.getItemId() == R.id.navStats ? View.VISIBLE : View.GONE);
+            int itemId = item.getItemId();
+            showNavigationPage(itemId);
+            boolean showHome = itemId == R.id.navHome;
+            boolean showLibrary = itemId == R.id.navLibrary;
             bar.setCompact(!showLibrary);
             bar.setVisible(!showHome);
-            if (item.getItemId() == R.id.navStats) refreshStatistics();
+            if (itemId == R.id.navStats) refreshStatistics();
             return true;
         });
         View.OnClickListener selectWeek = v -> setStatsPeriod(ListeningStats.WEEK);
@@ -214,6 +222,18 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnSeeRecent).setOnClickListener(v -> showLibrary(0));
         findViewById(R.id.btnHomeSongs).setOnClickListener(v -> showLibrary(0));
         findViewById(R.id.btnHomePlaylists).setOnClickListener(v -> showLibrary(1));
+        Ui.addPressFeedback(findViewById(R.id.homeStatisticsCard));
+        Ui.addPressFeedback(findViewById(R.id.btnHomeSongs));
+        Ui.addPressFeedback(findViewById(R.id.btnHomePlaylists));
+        Ui.addPressFeedback(findViewById(R.id.btnHeroLibrary));
+        Ui.addPressFeedback(findViewById(R.id.btnLibrarySearch));
+        Ui.addPressFeedback(findViewById(R.id.btnLibrarySync));
+        Ui.addPressFeedback(findViewById(R.id.btnSync));
+        Ui.addPressFeedback(findViewById(R.id.btnSettings));
+        Ui.addPressFeedback(statWeek);
+        Ui.addPressFeedback(statMonth);
+        Ui.addPressFeedback(statYear);
+        Ui.addPressFeedback(fab);
         fab.setOnClickListener(v -> Ui.promptName(this, Language.text(this, "Neue Playlist"), "", n -> { store.create(n); reloadPlaylists(); }));
 
         List<String> perms = new ArrayList<>();
@@ -315,6 +335,136 @@ public class MainActivity extends AppCompatActivity {
         if (tabs.getSelectedTabPosition() != libraryTab) tabs.selectTab(tabs.getTabAt(libraryTab));
     }
 
+    private void showNavigationPage(int itemId) {
+        View outgoing = navigationPage(currentNavigationItem);
+        View incoming = navigationPage(itemId);
+        if (outgoing == null || incoming == null || itemId == currentNavigationItem) return;
+
+        for (View page : new View[]{homeScreen, libraryScreen, statsScreen}) {
+            page.animate().cancel();
+            if (page != outgoing) {
+                page.setVisibility(View.GONE);
+                page.setTranslationX(0);
+                page.setAlpha(1f);
+            }
+        }
+
+        boolean movingForward = navigationOrder(itemId) > navigationOrder(currentNavigationItem);
+        float distance = dp(28) * (movingForward ? 1 : -1);
+        outgoing.setVisibility(View.VISIBLE);
+        outgoing.setTranslationX(0);
+        outgoing.setAlpha(1f);
+        incoming.setVisibility(View.VISIBLE);
+        incoming.setTranslationX(distance);
+        incoming.setAlpha(0f);
+        currentNavigationItem = itemId;
+
+        DecelerateInterpolator interpolator = new DecelerateInterpolator(1.5f);
+        incoming.animate().translationX(0).alpha(1f).setDuration(240)
+                .setInterpolator(interpolator).start();
+        outgoing.animate().translationX(-distance).alpha(0f).setDuration(190)
+                .setInterpolator(interpolator)
+                .withEndAction(() -> {
+                    if (currentNavigationItem != itemId) return;
+                    outgoing.setVisibility(View.GONE);
+                    outgoing.setTranslationX(0);
+                    outgoing.setAlpha(1f);
+                }).start();
+
+        View selectedItem = bottomNavigation.findViewById(itemId);
+        if (selectedItem != null) Ui.animateSelection(selectedItem);
+        bottomNavigation.animate().cancel();
+        bottomNavigation.setTranslationY(0);
+        bottomNavigation.animate().translationY(-dp(3)).setDuration(110)
+                .withEndAction(() -> bottomNavigation.animate().translationY(0)
+                        .setDuration(170).setInterpolator(interpolator).start())
+                .start();
+    }
+
+    private View navigationPage(int itemId) {
+        if (itemId == R.id.navHome) return homeScreen;
+        if (itemId == R.id.navLibrary) return libraryScreen;
+        if (itemId == R.id.navStats) return statsScreen;
+        return null;
+    }
+
+    private int navigationOrder(int itemId) {
+        if (itemId == R.id.navHome) return 0;
+        if (itemId == R.id.navLibrary) return 1;
+        return 2;
+    }
+
+    private void animateLibraryTabChange(int previousTab, int nextTab) {
+        View outgoing = previousTab == 0 ? songList : plList;
+        View incoming = nextTab == 0 ? songList : plList;
+        boolean oldEmpty = previousTab == 0 ? songs.isEmpty() : playlists.isEmpty();
+        boolean newEmpty = nextTab == 0 ? songs.isEmpty() : playlists.isEmpty();
+        float distance = dp(20) * (nextTab > previousTab ? 1 : -1);
+        android.view.animation.DecelerateInterpolator interpolator =
+                new android.view.animation.DecelerateInterpolator(1.5f);
+
+        songList.animate().cancel();
+        plList.animate().cancel();
+        empty.animate().cancel();
+        for (View page : new View[]{songList, plList}) {
+            page.setTranslationX(0);
+            page.setAlpha(1f);
+            if (page != outgoing && page != incoming) page.setVisibility(View.GONE);
+        }
+        empty.setTranslationX(0);
+        empty.setAlpha(1f);
+        if (oldEmpty) outgoing.setVisibility(View.GONE);
+        else outgoing.setVisibility(View.VISIBLE);
+        incoming.setVisibility(View.VISIBLE);
+        incoming.setTranslationX(distance);
+        incoming.setAlpha(0f);
+        incoming.animate().translationX(0).alpha(1f).setDuration(210)
+                .setInterpolator(interpolator).start();
+
+        if (oldEmpty && newEmpty) {
+            animateEmptyState(distance, interpolator);
+        } else {
+            if (oldEmpty) {
+                empty.animate().cancel();
+                empty.setVisibility(View.VISIBLE);
+                empty.setTranslationX(0);
+                empty.setAlpha(1f);
+                empty.animate().translationX(-distance).alpha(0f).setDuration(170)
+                        .setInterpolator(interpolator)
+                        .withEndAction(() -> {
+                            if (tab != previousTab) {
+                                empty.setVisibility(View.GONE);
+                                empty.setTranslationX(0);
+                                empty.setAlpha(1f);
+                            }
+                        }).start();
+            } else {
+                outgoing.setVisibility(View.VISIBLE);
+                outgoing.setTranslationX(0);
+                outgoing.setAlpha(1f);
+                outgoing.animate().translationX(-distance).alpha(0f).setDuration(170)
+                        .setInterpolator(interpolator)
+                        .withEndAction(() -> {
+                            if (tab == nextTab) {
+                                outgoing.setVisibility(View.GONE);
+                                outgoing.setTranslationX(0);
+                                outgoing.setAlpha(1f);
+                            }
+                        }).start();
+            }
+            if (newEmpty) animateEmptyState(distance, interpolator);
+        }
+    }
+
+    private void animateEmptyState(float distance, android.view.animation.Interpolator interpolator) {
+        empty.animate().cancel();
+        empty.setVisibility(View.VISIBLE);
+        empty.setTranslationX(distance);
+        empty.setAlpha(0f);
+        empty.animate().translationX(0).alpha(1f).setDuration(210)
+                .setInterpolator(interpolator).start();
+    }
+
     private void rememberRecent(String id) {
         if (id == null || id.isEmpty()) return;
         String saved = getSharedPreferences("home", MODE_PRIVATE).getString("recent_song_ids", "");
@@ -362,11 +512,38 @@ public class MainActivity extends AppCompatActivity {
     };
 
     private void setStatsPeriod(int period) {
+        boolean changed = statsPeriod != period;
         statsPeriod = period;
         statWeek.setSelected(period == ListeningStats.WEEK);
         statMonth.setSelected(period == ListeningStats.MONTH);
         statYear.setSelected(period == ListeningStats.YEAR);
-        refreshStatistics();
+        View selectedPeriod = period == ListeningStats.WEEK ? statWeek
+                : period == ListeningStats.MONTH ? statMonth : statYear;
+        Ui.animateSelection(selectedPeriod);
+        if (!changed) {
+            refreshStatistics();
+            return;
+        }
+
+        if (pendingStatsRefresh != null) handler.removeCallbacks(pendingStatsRefresh);
+        View overview = findViewById(R.id.statsOverview);
+        View metrics = findViewById(R.id.statsMetrics);
+        View[] animatedViews = { overview, metrics, statTopArtists, statNoData };
+        for (View view : animatedViews) {
+            view.animate().cancel();
+            view.animate().alpha(0f).translationY(-dp(4)).setDuration(110)
+                    .setInterpolator(new DecelerateInterpolator(1.5f)).start();
+        }
+
+        pendingStatsRefresh = () -> {
+            refreshStatistics();
+            for (View view : animatedViews) {
+                view.animate().cancel();
+                view.animate().alpha(1f).translationY(0).setDuration(260)
+                        .setInterpolator(new DecelerateInterpolator(1.5f)).start();
+            }
+        };
+        handler.postDelayed(pendingStatsRefresh, 90);
     }
 
     private void refreshStatistics() {
@@ -470,7 +647,29 @@ public class MainActivity extends AppCompatActivity {
         plList.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
         findViewById(R.id.songSearch).setVisibility(tab == 0 && librarySearchOpen ? View.VISIBLE : View.GONE);
         findViewById(R.id.btnLibrarySearch).setVisibility(tab == 0 && !librarySearchOpen ? View.VISIBLE : View.GONE);
-        fab.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
+        boolean showFab = tab == 1;
+        fab.animate().cancel();
+        if (showFab) {
+            if (fab.getVisibility() != View.VISIBLE) {
+                fab.setVisibility(View.VISIBLE);
+                fab.setAlpha(0f);
+                fab.setScaleX(0.85f);
+                fab.setScaleY(0.85f);
+            }
+            fab.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(190)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+        } else if (fab.getVisibility() == View.VISIBLE) {
+            fab.animate().alpha(0f).scaleX(0.85f).scaleY(0.85f).setDuration(140)
+                    .withEndAction(() -> {
+                        if (tab != 1) {
+                            fab.setVisibility(View.GONE);
+                            fab.setAlpha(1f);
+                            fab.setScaleX(1f);
+                            fab.setScaleY(1f);
+                        }
+                    }).start();
+        }
         boolean noItems = tab == 0 ? songs.isEmpty() : playlists.isEmpty();
         empty.setVisibility(noItems ? View.VISIBLE : View.GONE);
         if (tab == 0) {
@@ -497,6 +696,7 @@ public class MainActivity extends AppCompatActivity {
             h.cover.setPadding(10, 10, 10, 10);
             h.cover.setImageTintList(ColorStateList.valueOf(getColor(R.color.text)));
             h.cover.setImageResource(R.drawable.ic_playlist);
+            Ui.addPressFeedback(h.itemView);
             h.itemView.setOnClickListener(v -> startActivity(
                     new Intent(MainActivity.this, PlaylistActivity.class).putExtra("id", p.id)));
             h.more.setOnClickListener(v -> {

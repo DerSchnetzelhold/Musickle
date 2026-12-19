@@ -52,6 +52,7 @@ public class SyncActivity extends AppCompatActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_sync);
         Language.localize(findViewById(android.R.id.content), this);
+        Ui.animateScreenEnter(findViewById(android.R.id.content));
         etFolder = findViewById(R.id.etFolder);
         cbAuto = findViewById(R.id.cbAuto);
         cbAll = findViewById(R.id.cbAll);
@@ -77,6 +78,8 @@ public class SyncActivity extends AppCompatActivity {
             }
         });
         btn.setOnClickListener(v -> syncNow());
+        Ui.addPressFeedback(findViewById(R.id.btnPick));
+        Ui.addPressFeedback(btn);
         if (SyncManager.isRunning()) { btn.setEnabled(false); log(Language.text(this, "Ein Sync läuft bereits …")); }
     }
 

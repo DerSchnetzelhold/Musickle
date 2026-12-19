@@ -29,6 +29,7 @@ public class PlaylistActivity extends AppCompatActivity {
         super.onCreate(b);
         setContentView(R.layout.activity_playlist);
         Language.localize(findViewById(android.R.id.content), this);
+        Ui.animateScreenEnter(findViewById(android.R.id.content));
         store = new PlaylistStore(this);
         playlist = store.get(getIntent().getStringExtra("id"));
         if (playlist == null) { finish(); return; }
@@ -70,12 +71,14 @@ public class PlaylistActivity extends AppCompatActivity {
         list.setAdapter(adapter);
         touchHelper.attachToRecyclerView(list);
 
-        findViewById(R.id.btnAdd).setOnClickListener(v ->
+        View addButton = findViewById(R.id.btnAdd);
+        addButton.setOnClickListener(v ->
                 Ui.pickSongs(this, library, playlist.songs, sel -> {
                     songs.addAll(sel);
                     adapter.notifyDataSetChanged();
                     persist();
                 }));
+        Ui.addPressFeedback(addButton);
     }
 
     private void persist() {

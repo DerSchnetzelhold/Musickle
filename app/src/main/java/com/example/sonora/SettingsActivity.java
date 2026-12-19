@@ -14,7 +14,9 @@ public class SettingsActivity extends AppCompatActivity {
         languageAtCreation = Language.current(this);
         setContentView(R.layout.activity_settings);
         Language.localize(findViewById(android.R.id.content), this);
+        Ui.animateScreenEnter(findViewById(android.R.id.content));
         findViewById(R.id.btnCloseSettings).setOnClickListener(v -> finish());
+        Ui.addPressFeedback(findViewById(R.id.btnCloseSettings));
 
         CheckBox openVisualizer = findViewById(R.id.cbOpenVisualizerOnPlay);
         openVisualizer.setChecked(PlaybackSettings.openVisualizerOnPlay(this));

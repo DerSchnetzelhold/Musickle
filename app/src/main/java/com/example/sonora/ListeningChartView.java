@@ -8,12 +8,15 @@ import android.graphics.Path;
 import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
+import android.animation.ValueAnimator;
+import android.view.animation.DecelerateInterpolator;
 
 public final class ListeningChartView extends View {
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float[] values = new float[0];
+    private ValueAnimator chartAnimator;
 
     public ListeningChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -25,8 +28,39 @@ public final class ListeningChartView extends View {
     }
 
     public void setValues(float[] values) {
-        this.values = values.clone();
-        invalidate();
+        if (chartAnimator != null) chartAnimator.cancel();
+        float[] previous = this.values.clone();
+        float[] target = values.clone();
+        if (previous.length == 0) {
+            this.values = target;
+            invalidate();
+            return;
+        }
+        chartAnimator = ValueAnimator.ofFloat(0f, 1f);
+        chartAnimator.setDuration(360);
+        chartAnimator.setInterpolator(new DecelerateInterpolator(1.5f));
+        chartAnimator.addUpdateListener(animation -> {
+            float progress = (float) animation.getAnimatedValue();
+            float[] animated = new float[target.length];
+            for (int i = 0; i < target.length; i++) {
+                float position = target.length == 1 ? 0f : i / (float) (target.length - 1);
+                animated[i] = sample(previous, position) * (1f - progress)
+                        + target[i] * progress;
+            }
+            this.values = animated;
+            invalidate();
+        });
+        chartAnimator.start();
+    }
+
+    private float sample(float[] values, float position) {
+        if (values.length == 0) return 0f;
+        if (values.length == 1) return values[0];
+        float index = position * (values.length - 1);
+        int lower = (int) index;
+        int upper = Math.min(values.length - 1, lower + 1);
+        float fraction = index - lower;
+        return values[lower] * (1f - fraction) + values[upper] * fraction;
     }
 
     @Override

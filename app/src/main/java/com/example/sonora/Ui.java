@@ -1,12 +1,16 @@
 package com.example.sonora;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -26,6 +30,51 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public class Ui {
+    public static void animateSelection(View view) {
+        view.animate().cancel();
+        view.setScaleX(1f);
+        view.setScaleY(1f);
+        DecelerateInterpolator interpolator = new DecelerateInterpolator(1.5f);
+        view.animate().scaleX(1.07f).scaleY(1.07f).setDuration(260)
+                .setInterpolator(new OvershootInterpolator(2f))
+                .withEndAction(() -> view.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(140).setInterpolator(interpolator).start())
+                .start();
+    }
+
+    public static void animateContentChange(View view) {
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.setTranslationY(dp(view.getContext(), 8));
+        view.animate().alpha(1f).translationY(0).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator(1.5f)).start();
+    }
+
+    public static void animateScreenEnter(View view) {
+        view.animate().cancel();
+        view.setAlpha(0f);
+        view.setTranslationY(dp(view.getContext(), 12));
+        view.animate().alpha(1f).translationY(0).setDuration(260)
+                .setInterpolator(new DecelerateInterpolator(1.5f)).start();
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    public static void addPressFeedback(View view) {
+        view.setOnTouchListener((v, event) -> {
+            int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.animate().cancel();
+                v.animate().scaleX(0.975f).scaleY(0.975f).alpha(0.88f)
+                        .setDuration(90).start();
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                v.animate().cancel();
+                v.animate().scaleX(1f).scaleY(1f).alpha(1f)
+                        .setDuration(150).start();
+            }
+            return false;
+        });
+    }
+
     public static void promptName(Context ctx, String title, String initial, Consumer<String> onOk) {
         EditText et = new EditText(ctx);
         et.setText(initial);
@@ -66,6 +115,7 @@ public class Ui {
             dialog.dismiss();
             promptName(ctx, Language.text(ctx, "Neue Playlist"), "", n -> add(ctx, store, store.create(n), song.id));
         });
+        addPressFeedback(content.findViewById(R.id.btnCreatePlaylist));
         dialog.show();
     }
 
@@ -127,6 +177,7 @@ public class Ui {
             add(ctx, store, playlist, songId);
             dialog.dismiss();
         });
+        addPressFeedback(row);
         return row;
     }
 
@@ -292,6 +343,7 @@ public class Ui {
             checkBox.setChecked(selected.containsKey(song.id));
             onChanged.run();
         });
+        addPressFeedback(row);
         return row;
     }
 }

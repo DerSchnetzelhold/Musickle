@@ -80,6 +80,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.VH> {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) cb.onStartDrag(h);
             return false;
         });
+        Ui.addPressFeedback(h.itemView);
         h.itemView.setOnClickListener(v -> cb.onClick(h.getBindingAdapterPosition()));
         h.more.setOnClickListener(v -> cb.onMore(v, h.getBindingAdapterPosition()));
     }
