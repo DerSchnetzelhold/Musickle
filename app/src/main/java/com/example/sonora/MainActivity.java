@@ -1,7 +1,9 @@
 package com.example.sonora;
 
+import android.app.Dialog;
 import android.Manifest;
 import android.content.BroadcastReceiver;
+import android.graphics.Typeface;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.os.Build;
@@ -15,9 +17,12 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.LinearLayout;
 import androidx.appcompat.widget.SearchView;
@@ -32,10 +37,21 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
+    private static final class WrappedPage {
+        final String eyebrow, highlight, detail;
+
+        WrappedPage(String eyebrow, String highlight, String detail) {
+            this.eyebrow = eyebrow;
+            this.highlight = highlight;
+            this.detail = detail;
+        }
+    }
+
     private final List<Song> songs = new ArrayList<>();
     private final List<Song> allSongs = new ArrayList<>();
     private final List<PlaylistStore.Playlist> playlists = new ArrayList<>();
@@ -50,7 +66,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView homeSongCount, homePlaylistCount;
     private TextView statListeningTime, statSongsPlayed, statArtistsHeard, statNoData;
     private TextView statWeek, statMonth, statYear;
-    private LinearLayout statTopArtists;
+    private LinearLayout statTopArtists, statTopSongs;
     private ListeningChartView listeningChart, homeListeningChart;
     private TextView homeListeningTime;
     private View fab;
@@ -95,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
         homeSongCount = findViewById(R.id.homeSongCount);
         homePlaylistCount = findViewById(R.id.homePlaylistCount);
         bottomNavigation = findViewById(R.id.bottomNavigation);
+        localizeNavigationMenu();
         bottomNavigation.setItemActiveIndicatorEnabled(false);
         Ui.animateScreenEnter(findViewById(android.R.id.content));
         statsScreen = findViewById(R.id.statsScreen);
@@ -103,6 +120,7 @@ public class MainActivity extends AppCompatActivity {
         statSongsPlayed = findViewById(R.id.statSongsPlayed);
         statArtistsHeard = findViewById(R.id.statArtistsHeard);
         statTopArtists = findViewById(R.id.statTopArtists);
+        statTopSongs = findViewById(R.id.statTopSongs);
         statNoData = findViewById(R.id.statNoData);
         listeningChart = findViewById(R.id.listeningChart);
         statWeek = findViewById(R.id.statWeek);
@@ -214,6 +232,8 @@ public class MainActivity extends AppCompatActivity {
         statWeek.setOnClickListener(selectWeek);
         statMonth.setOnClickListener(selectMonth);
         statYear.setOnClickListener(selectYear);
+        updateWrappedVisibility();
+        findViewById(R.id.statsWrappedCard).setOnClickListener(v -> showWrapped());
         setStatsPeriod(statsPeriod);
         handler.postDelayed(statsUiTicker, 10000);
         findViewById(R.id.homeStatisticsCard).setOnClickListener(v ->
@@ -333,6 +353,13 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation.setSelectedItemId(R.id.navLibrary);
         TabLayout tabs = findViewById(R.id.tabs);
         if (tabs.getSelectedTabPosition() != libraryTab) tabs.selectTab(tabs.getTabAt(libraryTab));
+    }
+
+    private void localizeNavigationMenu() {
+        for (int i = 0; i < bottomNavigation.getMenu().size(); i++) {
+            android.view.MenuItem item = bottomNavigation.getMenu().getItem(i);
+            item.setTitle(Language.text(this, item.getTitle().toString()));
+        }
     }
 
     private void showNavigationPage(int itemId) {
@@ -504,6 +531,7 @@ public class MainActivity extends AppCompatActivity {
 
     private final Runnable statsUiTicker = new Runnable() {
         @Override public void run() {
+            updateWrappedVisibility();
             if (statsScreen.getVisibility() == View.VISIBLE || homeScreen.getVisibility() == View.VISIBLE) {
                 refreshStatistics();
             }
@@ -528,7 +556,7 @@ public class MainActivity extends AppCompatActivity {
         if (pendingStatsRefresh != null) handler.removeCallbacks(pendingStatsRefresh);
         View overview = findViewById(R.id.statsOverview);
         View metrics = findViewById(R.id.statsMetrics);
-        View[] animatedViews = { overview, metrics, statTopArtists, statNoData };
+        View[] animatedViews = { overview, metrics, statTopArtists, statTopSongs, statNoData };
         for (View view : animatedViews) {
             view.animate().cancel();
             view.animate().alpha(0f).translationY(-dp(4)).setDuration(110)
@@ -557,6 +585,7 @@ public class MainActivity extends AppCompatActivity {
                 + Language.text(this, "gehört"));
         statNoData.setVisibility(summary.listeningMillis == 0 && summary.plays == 0 ? View.VISIBLE : View.GONE);
         statTopArtists.setVisibility(summary.artists.isEmpty() ? View.GONE : View.VISIBLE);
+        statTopSongs.setVisibility(summary.songs.isEmpty() ? View.GONE : View.VISIBLE);
         statTopArtists.removeAllViews();
         long maxMillis = summary.artists.isEmpty() ? 0 : summary.artists.get(0).millis;
         int count = Math.min(5, summary.artists.size());
@@ -598,6 +627,255 @@ public class MainActivity extends AppCompatActivity {
             row.addView(progress, progressParams);
             statTopArtists.addView(row);
         }
+
+        statTopSongs.removeAllViews();
+        long maxSongMillis = summary.songs.isEmpty() ? 0 : summary.songs.get(0).millis;
+        int songCount = Math.min(10, summary.songs.size());
+        for (int i = 0; i < songCount; i++) {
+            ListeningStats.SongTotal song = summary.songs.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setPadding(0, dp(7), 0, dp(7));
+
+            LinearLayout labels = new LinearLayout(this);
+            labels.setGravity(Gravity.CENTER_VERTICAL);
+            TextView rank = new TextView(this);
+            rank.setText(String.valueOf(i + 1));
+            rank.setTextColor(getColor(R.color.text2));
+            rank.setTextSize(13);
+            labels.addView(rank, new LinearLayout.LayoutParams(dp(24), ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout songInfo = new LinearLayout(this);
+            songInfo.setOrientation(LinearLayout.VERTICAL);
+            TextView title = new TextView(this);
+            title.setText(Language.text(this, song.title));
+            title.setTextColor(getColor(R.color.text));
+            title.setTextSize(14);
+            title.setSingleLine(true);
+            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            songInfo.addView(title);
+            TextView artist = new TextView(this);
+            artist.setText(Language.text(this, song.artist == null ? "Unbekannt" : song.artist));
+            artist.setTextColor(getColor(R.color.text2));
+            artist.setTextSize(12);
+            artist.setSingleLine(true);
+            artist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            songInfo.addView(artist);
+            labels.addView(songInfo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            TextView duration = new TextView(this);
+            duration.setText(formatArtistTime(song.millis));
+            duration.setTextColor(getColor(R.color.text2));
+            duration.setTextSize(12);
+            labels.addView(duration);
+            row.addView(labels);
+
+            ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            progress.setMax(1000);
+            progress.setProgress((int) Math.round(song.millis * 1000d / maxSongMillis));
+            progress.setProgressTintList(ColorStateList.valueOf(getColor(R.color.accent)));
+            progress.setProgressBackgroundTintList(ColorStateList.valueOf(getColor(R.color.outline)));
+            LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(4));
+            progressParams.setMargins(dp(24), dp(5), 0, 0);
+            row.addView(progress, progressParams);
+            statTopSongs.addView(row);
+        }
+    }
+
+    private void showWrapped() {
+        Calendar now = Calendar.getInstance();
+        int recapYear = wrappedYear(now);
+        ListeningStats.Summary year = listeningStats.summaryForYear(recapYear, allSongs);
+        List<WrappedPage> pages = new ArrayList<>();
+        if (year.listeningMillis == 0 && year.plays == 0) {
+            pages.add(new WrappedPage(Language.text(this, "DEIN JAHRESRÜCKBLICK"),
+                    Language.text(this, "Noch keine Hörzeit"),
+                    Language.text(this, "Hör Musik, um deinen Jahresrückblick zu erstellen.")));
+        } else {
+            pages.add(new WrappedPage(Language.text(this, "DEIN JAHR IN MUSIK"),
+                    formatListeningTime(year.listeningMillis),
+                    Language.text(this, "Musik gehört im Jahr") + " " + recapYear));
+            if (!year.artists.isEmpty()) {
+                ListeningStats.ArtistTotal artist = year.artists.get(0);
+                pages.add(new WrappedPage(Language.text(this, "DEIN TOP-KÜNSTLER"),
+                        wrappedMetadata(artist.name),
+                        formatListeningTime(artist.millis) + Language.text(this, " Hörzeit")));
+            }
+            if (!year.songs.isEmpty()) {
+                ListeningStats.SongTotal song = year.songs.get(0);
+                pages.add(new WrappedPage(Language.text(this, "DEIN TOP-SONG"),
+                        wrappedMetadata(song.title),
+                        wrappedMetadata(song.artist == null ? "Unbekannt" : song.artist)
+                                + " · " + formatListeningTime(song.millis) + Language.text(this, " Hörzeit")));
+            }
+            pages.add(new WrappedPage(Language.text(this, "DAS WAR DEIN JAHR"),
+                    String.valueOf(year.plays),
+                    Language.text(this, "Songs gestartet") + " · "
+                            + year.artists.size() + " " + Language.text(this, "Künstler entdeckt")));
+        }
+
+        showWrappedStory(recapYear, pages);
+    }
+
+    private String wrappedMetadata(String value) {
+        if ("Unbekannt".equals(value) || "Unbekannter Künstler".equals(value)
+                || "Unbekannter Titel".equals(value)) {
+            return Language.text(this, value);
+        }
+        return value;
+    }
+
+    private void updateWrappedVisibility() {
+        Calendar now = Calendar.getInstance();
+        boolean available = now.get(Calendar.MONTH) == Calendar.DECEMBER
+                || (now.get(Calendar.MONTH) == Calendar.JANUARY && now.get(Calendar.DAY_OF_MONTH) == 1);
+        View card = findViewById(R.id.statsWrappedCard);
+        if (card != null) card.setVisibility(available ? View.VISIBLE : View.GONE);
+        if (available) {
+            TextView title = findViewById(R.id.statWrappedTitle);
+            if (title != null) title.setText(Language.text(this, "Dein Wrapped") + " " + wrappedYear(now));
+        }
+    }
+
+    private int wrappedYear(Calendar date) {
+        int year = date.get(Calendar.YEAR);
+        return date.get(Calendar.MONTH) == Calendar.JANUARY && date.get(Calendar.DAY_OF_MONTH) == 1
+                ? year - 1 : year;
+    }
+
+    private void showWrappedStory(int year, List<WrappedPage> pages) {
+        Dialog dialog = new Dialog(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(24), dp(18), dp(24), dp(24));
+        root.setBackgroundResource(R.drawable.bg_wrapped_screen);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand = wrappedText("MUSICKLE  ·  WRAPPED " + year, 12,
+                getColor(R.color.accentBright), true);
+        brand.setLetterSpacing(0.08f);
+        header.addView(brand, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView close = wrappedText("×", 30, getColor(R.color.text2), false);
+        close.setGravity(Gravity.CENTER);
+        close.setContentDescription(Language.text(this, "Schließen"));
+        header.addView(close, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        close.setOnClickListener(v -> dialog.dismiss());
+        root.addView(header);
+
+        LinearLayout indicators = new LinearLayout(this);
+        LinearLayout.LayoutParams indicatorParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(3));
+        indicatorParams.setMargins(0, dp(12), 0, dp(24));
+        root.addView(indicators, indicatorParams);
+
+        ScrollView storyScroll = new ScrollView(this);
+        storyScroll.setFillViewport(true);
+        LinearLayout storyContent = new LinearLayout(this);
+        storyContent.setGravity(Gravity.CENTER);
+        storyContent.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams storyParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        storyParams.setMargins(0, dp(8), 0, dp(8));
+
+        TextView eyebrow = wrappedText("", 12, getColor(R.color.accentBright), true);
+        eyebrow.setGravity(Gravity.CENTER);
+        eyebrow.setLetterSpacing(0.12f);
+        TextView highlight = wrappedText("", 38, getColor(R.color.text), true);
+        highlight.setGravity(Gravity.CENTER);
+        highlight.setMaxLines(4);
+        highlight.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        highlight.setPadding(0, dp(18), 0, dp(18));
+        View divider = new View(this);
+        divider.setBackgroundColor(getColor(R.color.accent));
+        LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(dp(44), dp(2));
+        dividerParams.setMargins(0, dp(2), 0, dp(18));
+        TextView detail = wrappedText("", 16, getColor(R.color.text2), false);
+        detail.setGravity(Gravity.CENTER);
+        detail.setLineSpacing(dp(4), 1f);
+
+        LinearLayout storyCard = new LinearLayout(this);
+        storyCard.setOrientation(LinearLayout.VERTICAL);
+        storyCard.setGravity(Gravity.CENTER);
+        storyCard.setPadding(dp(24), dp(32), dp(24), dp(32));
+        storyCard.setBackgroundResource(R.drawable.bg_card_song);
+        storyCard.addView(eyebrow);
+        storyCard.addView(highlight);
+        storyCard.addView(divider, dividerParams);
+        storyCard.addView(detail);
+        storyContent.addView(storyCard, storyParams);
+        storyScroll.addView(storyContent);
+        root.addView(storyScroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        LinearLayout footer = new LinearLayout(this);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
+        footer.setPadding(0, dp(14), 0, 0);
+        TextView previous = wrappedText(Language.text(this, "Zurück"), 14,
+                getColor(R.color.text2), true);
+        previous.setGravity(Gravity.CENTER);
+        footer.addView(previous, new LinearLayout.LayoutParams(dp(80), dp(48)));
+        TextView pageCount = wrappedText("", 13, getColor(R.color.text2), false);
+        pageCount.setGravity(Gravity.CENTER);
+        footer.addView(pageCount, new LinearLayout.LayoutParams(0, dp(48), 1));
+        TextView next = wrappedText("", 14, getColor(R.color.text), true);
+        next.setGravity(Gravity.CENTER);
+        next.setBackgroundResource(R.drawable.bg_wrapped_button);
+        footer.addView(next, new LinearLayout.LayoutParams(dp(120), dp(48)));
+        root.addView(footer);
+
+        final int[] page = {0};
+        Runnable renderPage = () -> {
+            WrappedPage current = pages.get(page[0]);
+            eyebrow.setText(current.eyebrow);
+            highlight.setText(current.highlight);
+            detail.setText(current.detail);
+            pageCount.setText((page[0] + 1) + " / " + pages.size());
+            previous.setVisibility(page[0] == 0 ? View.INVISIBLE : View.VISIBLE);
+            next.setText(Language.text(this, page[0] == pages.size() - 1 ? "Schließen" : "Weiter") + "  ›");
+            indicators.removeAllViews();
+            for (int i = 0; i < pages.size(); i++) {
+                View segment = new View(this);
+                segment.setBackgroundColor(getColor(i <= page[0] ? R.color.accent : R.color.outline));
+                LinearLayout.LayoutParams segmentParams = new LinearLayout.LayoutParams(0, dp(3), 1);
+                if (i > 0) segmentParams.setMarginStart(dp(5));
+                indicators.addView(segment, segmentParams);
+            }
+        };
+        previous.setOnClickListener(v -> {
+            if (page[0] > 0) {
+                page[0]--;
+                renderPage.run();
+            }
+        });
+        next.setOnClickListener(v -> {
+            if (page[0] == pages.size() - 1) {
+                dialog.dismiss();
+            } else {
+                page[0]++;
+                renderPage.run();
+            }
+        });
+        renderPage.run();
+
+        dialog.setContentView(root);
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.setStatusBarColor(getColor(R.color.bg));
+            window.setNavigationBarColor(getColor(R.color.bg));
+        }
+    }
+
+    private TextView wrappedText(String text, int sizeSp, int color, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextSize(sizeSp);
+        view.setTextColor(color);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        return view;
     }
 
     private int dp(int value) {

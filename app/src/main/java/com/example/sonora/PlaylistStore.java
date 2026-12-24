@@ -86,6 +86,10 @@ public class PlaylistStore {
         saveAll(list);
     }
 
+    public void replaceAll(List<Playlist> playlists) {
+        saveAll(playlists);
+    }
+
     public void delete(String id) {
         List<Playlist> list = all();
         list.removeIf(p -> p.id.equals(id));

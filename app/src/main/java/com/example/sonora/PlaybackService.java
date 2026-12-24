@@ -4,6 +4,7 @@ import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
@@ -34,6 +35,7 @@ public class PlaybackService extends MediaSessionService {
     };
 
     @Override
+    @UnstableApi
     public void onCreate() {
         super.onCreate();
         listeningStats = new ListeningStats(this);
@@ -43,6 +45,7 @@ public class PlaybackService extends MediaSessionService {
                         .setUsage(C.USAGE_MEDIA).build(), true)
                 .setHandleAudioBecomingNoisy(true)
                 .build();
+        player.setPauseAtEndOfMediaItems(false);
         audioSessionId = player.getAudioSessionId();
         player.addListener(new Player.Listener() {
             @Override public void onAudioSessionIdChanged(int id) { audioSessionId = id; }

@@ -245,6 +245,26 @@
                         android:background="@drawable/bg_stat_filter_item" android:clickable="true" android:focusable="true"
                         />
                 </LinearLayout>
+                <LinearLayout android:id="@+id/statsWrappedCard" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"
+                    android:layout_marginHorizontal="16dp" android:layout_marginTop="14dp"
+                    android:padding="18dp" android:background="@drawable/bg_wrapped_card"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="DEIN MUSIKJAHR" android:textColor="@color/accentBright"
+                        android:textSize="11sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/statWrappedTitle" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:text="Dein Wrapped" android:textColor="@color/text"
+                        android:textSize="21sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="Deine Musikmomente des Jahres – als persönlicher Rückblick."
+                        android:textColor="@color/text2" android:textSize="13sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:text="Rückblick ansehen  ›"
+                        android:textColor="@color/accentBright" android:textSize="13sp" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/statsOverview" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical" android:layout_marginHorizontal="16dp" android:layout_marginTop="14dp"
                     android:padding="16dp" android:background="@drawable/bg_card_song">
@@ -289,6 +309,15 @@
                         android:text="Top Künstler" android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" />
                 </LinearLayout>
                 <LinearLayout android:id="@+id/statTopArtists" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginHorizontal="16dp" android:padding="12dp"
+                    android:background="@drawable/bg_card_song" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="20dp" android:paddingBottom="8dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Top 10 Songs" android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/statTopSongs" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="vertical" android:layout_marginHorizontal="16dp" android:padding="12dp"
                     android:background="@drawable/bg_card_song" />
                 <TextView android:id="@+id/statNoData" android:layout_width="match_parent" android:layout_height="wrap_content"

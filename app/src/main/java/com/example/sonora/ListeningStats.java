@@ -27,17 +27,32 @@ final class ListeningStats {
         }
     }
 
+    static final class SongTotal {
+        final String title;
+        final String artist;
+        final long millis;
+
+        SongTotal(String title, String artist, long millis) {
+            this.title = title;
+            this.artist = artist;
+            this.millis = millis;
+        }
+    }
+
     static final class Summary {
         final long listeningMillis;
         final int plays;
         final float[] chart;
         final List<ArtistTotal> artists;
+        final List<SongTotal> songs;
 
-        Summary(long listeningMillis, int plays, float[] chart, List<ArtistTotal> artists) {
+        Summary(long listeningMillis, int plays, float[] chart, List<ArtistTotal> artists,
+                List<SongTotal> songs) {
             this.listeningMillis = listeningMillis;
             this.plays = plays;
             this.chart = chart;
             this.artists = artists;
+            this.songs = songs;
         }
     }
 
@@ -63,6 +78,14 @@ final class ListeningStats {
     }
 
     Summary summary(int period, List<Song> songs) {
+        return summary(period, songs, Calendar.getInstance().get(Calendar.YEAR));
+    }
+
+    Summary summaryForYear(int year, List<Song> songs) {
+        return summary(YEAR, songs, year);
+    }
+
+    private Summary summary(int period, List<Song> songs, int year) {
         int binCount = period == WEEK ? 7 : period == MONTH ? 6 : 12;
         float[] chart = new float[binCount];
         Calendar today = Calendar.getInstance();
@@ -74,38 +97,45 @@ final class ListeningStats {
         Map<Integer, Integer> dayBins = new HashMap<>();
         Calendar cursor = (Calendar) today.clone();
         if (period == WEEK) {
-            cursor.add(Calendar.DAY_OF_YEAR, -6);
+            int daysSinceStart = (today.get(Calendar.DAY_OF_WEEK) - today.getFirstDayOfWeek() + 7) % 7;
+            cursor.add(Calendar.DAY_OF_YEAR, -daysSinceStart);
             for (int i = 0; i < 7; i++) {
                 dayBins.put(Integer.parseInt(dayKey(cursor)), i);
                 cursor.add(Calendar.DAY_OF_YEAR, 1);
             }
         } else if (period == MONTH) {
-            cursor.add(Calendar.DAY_OF_YEAR, -29);
-            for (int i = 0; i < 30; i++) {
-                dayBins.put(Integer.parseInt(dayKey(cursor)), i / 5);
+            cursor.set(Calendar.DAY_OF_MONTH, 1);
+            Calendar nextMonth = (Calendar) cursor.clone();
+            nextMonth.add(Calendar.MONTH, 1);
+            while (cursor.before(nextMonth)) {
+                dayBins.put(Integer.parseInt(dayKey(cursor)), (cursor.get(Calendar.DAY_OF_MONTH) - 1) / 5);
                 cursor.add(Calendar.DAY_OF_YEAR, 1);
             }
         } else {
-            cursor.set(Calendar.DAY_OF_MONTH, 1);
-            cursor.add(Calendar.MONTH, -11);
-            Calendar yearStart = (Calendar) cursor.clone();
-            while (!cursor.after(today)) {
-                int monthBin = (cursor.get(Calendar.YEAR) - yearStart.get(Calendar.YEAR)) * 12
-                        + cursor.get(Calendar.MONTH) - yearStart.get(Calendar.MONTH);
-                dayBins.put(Integer.parseInt(dayKey(cursor)), monthBin);
+            cursor.set(Calendar.YEAR, year);
+            cursor.set(Calendar.DAY_OF_YEAR, 1);
+            Calendar nextYear = (Calendar) cursor.clone();
+            nextYear.add(Calendar.YEAR, 1);
+            while (cursor.before(nextYear)) {
+                dayBins.put(Integer.parseInt(dayKey(cursor)), cursor.get(Calendar.MONTH));
                 cursor.add(Calendar.DAY_OF_YEAR, 1);
             }
         }
 
         Map<String, String> songArtists = new HashMap<>();
+        Map<String, String> songTitles = new HashMap<>();
         for (Song song : songs) {
-            songArtists.put(String.valueOf(song.id), song.artist == null || song.artist.trim().isEmpty()
+            String id = String.valueOf(song.id);
+            songArtists.put(id, song.artist == null || song.artist.trim().isEmpty()
                     ? "Unbekannt" : song.artist.trim());
+            songTitles.put(id, song.title == null || song.title.trim().isEmpty()
+                    ? "Unbekannter Titel" : song.title.trim());
         }
 
         long totalMillis = 0;
         int totalPlays = 0;
         Map<String, Long> artistMillis = new HashMap<>();
+        Map<String, Long> songMillis = new HashMap<>();
         Map<String, ?> values = preferences.getAll();
         for (Map.Entry<String, ?> entry : values.entrySet()) {
             String key = entry.getKey();
@@ -118,6 +148,7 @@ final class ListeningStats {
                 if (millis <= 0) continue;
                 totalMillis += millis;
                 chart[bin] += millis / 3600000f;
+                songMillis.put(parts[2], songMillis.getOrDefault(parts[2], 0L) + millis);
                 String artist = songArtists.get(parts[2]);
                 if (artist != null) artistMillis.put(artist, artistMillis.getOrDefault(artist, 0L) + millis);
             } else if (key.startsWith("plays_")) {
@@ -133,7 +164,15 @@ final class ListeningStats {
             artists.add(new ArtistTotal(entry.getKey(), entry.getValue()));
         }
         Collections.sort(artists, Comparator.comparingLong((ArtistTotal artist) -> artist.millis).reversed());
-        return new Summary(totalMillis, totalPlays, chart, artists);
+        List<SongTotal> topSongs = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : songMillis.entrySet()) {
+            String id = entry.getKey();
+            String title = songTitles.get(id);
+            if (title == null) continue;
+            topSongs.add(new SongTotal(title, songArtists.get(id), entry.getValue()));
+        }
+        Collections.sort(topSongs, Comparator.comparingLong((SongTotal song) -> song.millis).reversed());
+        return new Summary(totalMillis, totalPlays, chart, artists, topSongs);
     }
 
     private static String dayKey(Calendar calendar) {

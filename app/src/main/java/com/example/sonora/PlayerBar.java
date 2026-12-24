@@ -42,6 +42,9 @@ public class PlayerBar {
     private ListenableFuture<MediaController> future;
     private MediaController c;
     private boolean dragging;
+    private List<Song> pendingPlaySongs, pendingQueueSongs;
+    private int pendingPlayIndex;
+    private String pendingPlaySource, pendingQueueSource;
     private TextView homeTitle, homeArtist;
     private ImageButton homePlay;
     private View homeTrackInfo;
@@ -118,6 +121,21 @@ public class PlayerBar {
             c.addListener(new Player.Listener() {
                 @Override public void onEvents(Player p, Player.Events e) { refresh(); }
             });
+            if (pendingPlaySongs != null) {
+                List<Song> songs = pendingPlaySongs;
+                int index = pendingPlayIndex;
+                String source = pendingPlaySource;
+                pendingPlaySongs = null;
+                pendingPlaySource = null;
+                play(songs, index, source);
+            }
+            if (pendingQueueSongs != null) {
+                List<Song> songs = pendingQueueSongs;
+                String source = pendingQueueSource;
+                pendingQueueSongs = null;
+                pendingQueueSource = null;
+                syncQueue(source, songs);
+            }
             refresh();
             handler.post(ticker);
         }, ContextCompat.getMainExecutor(a));
@@ -186,7 +204,13 @@ public class PlayerBar {
     /** Spielt die Liste ab dem angegebenen Index; danach läuft die Liste weiter.
      *  sourceId kennzeichnet die Quelle (z. B. Playlist-ID), damit Änderungen live übernommen werden können. */
     public void play(List<Song> songs, int index, String sourceId) {
-        if (c == null || index < 0 || index >= songs.size()) return;
+        if (index < 0 || index >= songs.size()) return;
+        if (c == null) {
+            pendingPlaySongs = new ArrayList<>(songs);
+            pendingPlayIndex = index;
+            pendingPlaySource = sourceId;
+            return;
+        }
         String selectedId = String.valueOf(songs.get(index).id);
         MediaItem currentItem = c.getCurrentMediaItem();
         if (currentItem != null && currentItem.mediaId.equals(selectedId)) {
@@ -217,7 +241,13 @@ public class PlayerBar {
      * falls diese gerade aus der angegebenen Quelle abgespielt wird. Der aktuelle Song läuft ungestört weiter.
      */
     public void syncQueue(String sourceId, List<Song> songs) {
-        if (c == null || sourceId == null || !sourceId.equals(currentSource())) return;
+        if (sourceId == null) return;
+        if (c == null) {
+            pendingQueueSource = sourceId;
+            pendingQueueSongs = new ArrayList<>(songs);
+            return;
+        }
+        if (!sourceId.equals(currentSource())) return;
         Set<String> want = new HashSet<>();
         for (Song s : songs) want.add(String.valueOf(s.id));
         // entfernte Songs raus

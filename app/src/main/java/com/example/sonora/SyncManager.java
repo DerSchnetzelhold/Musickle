@@ -275,12 +275,13 @@ public class SyncManager {
                 if (s.fileName != null) byName.putIfAbsent(s.fileName, s);
                 byId.put(s.id, s);
             }
+            Map<String, Long> syncedSongTimes = SyncSettings.newSyncedSongs(app);
             // Falls MediaStore den neuen Song noch nicht liefert: Ersatzeintrag über die ID
             for (String n : newNames) {
                 Long id = newIds.get(n);
                 if (!byName.containsKey(n) && id != null && id >= 0) {
                     Song s = new Song(id, n.replaceFirst("\\.[^.]+$", ""), "Unbekannter Künstler", n, 0,
-                            SyncSettings.newSyncedSongs(app).getOrDefault(n, 0L));
+                            syncedSongTimes.getOrDefault(n, 0L));
                     byName.put(n, s);
                     byId.put(id, s);
                 }
@@ -408,9 +409,16 @@ public class SyncManager {
                 throws JSONException {
             boolean changed = false;
             List<PlaylistStore.Playlist> pls = store.all();
+            Map<String, PlaylistStore.Playlist> byPlaylistId = new HashMap<>();
+            Map<String, Set<Long>> songIdsByPlaylist = new HashMap<>();
+            for (PlaylistStore.Playlist p : pls) {
+                byPlaylistId.put(p.id, p);
+                songIdsByPlaylist.put(p.id, new HashSet<>(p.songs));
+            }
             if (find(pls, ORPHAN_ID) != null) {
-                store.delete(ORPHAN_ID);
                 pls.removeIf(p -> ORPHAN_ID.equals(p.id));
+                byPlaylistId.remove(ORPHAN_ID);
+                songIdsByPlaylist.remove(ORPHAN_ID);
                 changed = true;
                 log("Automatische Playlist „Drive Sync“ entfernt.");
             }
@@ -421,25 +429,34 @@ public class SyncManager {
                         JSONObject o = arr.getJSONObject(i);
                         String id = o.optString("id"), name = o.optString("name");
                         if (id.isEmpty() || name.isEmpty() || ORPHAN_ID.equals(id)) continue;
-                        PlaylistStore.Playlist p = find(pls, id);
+                        PlaylistStore.Playlist p = byPlaylistId.get(id);
                         boolean pc = false;
                         if (p == null) {
-                            p = store.create(id, name);
+                            p = new PlaylistStore.Playlist();
+                            p.id = id;
+                            p.name = name;
                             pls.add(p);
+                            byPlaylistId.put(id, p);
+                            songIdsByPlaylist.put(id, new HashSet<>());
                             pc = true;
                             log(Language.text(app, "Neue Playlist: ") + name);
                         }
                         JSONArray ss = o.optJSONArray("songs");
+                        Set<Long> knownSongIds = songIdsByPlaylist.get(id);
                         for (int j = 0; ss != null && j < ss.length(); j++) {
                             Song s = byName.get(ss.optString(j));
-                            if (s != null && !p.songs.contains(s.id)) { p.songs.add(s.id); pc = true; }
+                            if (s != null && knownSongIds.add(s.id)) {
+                                p.songs.add(s.id);
+                                pc = true;
+                            }
                         }
-                        if (pc) { store.update(p); changed = true; }
+                        if (pc) changed = true;
                     }
                 } catch (JSONException e) {
                     log("playlists.json im Cloud-Ordner ist ungültig und wird ignoriert.");
                 }
             }
+            if (changed) store.replaceAll(pls);
             return changed;
         }
 

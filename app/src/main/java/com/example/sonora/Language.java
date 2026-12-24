@@ -33,6 +33,7 @@ public final class Language {
         add("Mehr anzeigen  ›", "See more  ›");
         add("gehört", "listened");
         add("Statistiken öffnen", "Open statistics");
+        add("Start", "Home");
         add("Bibliothek", "Library");
         add("Statistik", "Statistics");
         add("Bibliothek durchsuchen", "Search library");
@@ -48,6 +49,35 @@ public final class Language {
         add("Songs gespielt", "Songs played");
         add("Künstler gehört", "Artists heard");
         add("Top Künstler", "Top artists");
+        add("Top 10 Songs", "Top 10 songs");
+        add("Dein Wrapped", "Your Wrapped");
+        add("DEIN MUSIKJAHR", "YOUR MUSIC YEAR");
+        add("DEIN JAHRESRÜCKBLICK", "YOUR YEAR IN MUSIC");
+        add("DEIN JAHR IN MUSIK", "YOUR YEAR IN MUSIC");
+        add("DEIN TOP-KÜNSTLER", "YOUR TOP ARTIST");
+        add("DEIN TOP-SONG", "YOUR TOP SONG");
+        add("DAS WAR DEIN JAHR", "THAT WAS YOUR YEAR");
+        add("Noch keine Hörzeit", "No listening time yet");
+        add("Musik gehört im Jahr", "Music listened to in");
+        add("Songs gestartet", "Songs started");
+        add("Künstler entdeckt", "artists explored");
+        add("Deine Musikmomente des Jahres – als persönlicher Rückblick.",
+                "Your music highlights of the year, in a personal recap.");
+        add("Rückblick ansehen  ›", "View recap  ›");
+        add("Hör Musik, um deinen Jahresrückblick zu erstellen.",
+                "Listen to music to create your year in review.");
+        add("In ", "In ");
+        add(" hast du ", " you listened to ");
+        add(" Musik gehört.", " of music.");
+        add("Dein Top-Künstler war", "Your top artist was");
+        add("Dein Top-Song war", "Your top song was");
+        add(" Hörzeit", " listening time");
+        add("Du hast ", "You played ");
+        add(" Songs gestartet und ", " songs and ");
+        add(" Künstler gehört.", " artists.");
+        add("Schließen", "Close");
+        add("Weiter", "Next");
+        add("Fertig", "Done");
         add("Hör Musik, um hier deine Statistiken zu sehen.", "Listen to music to see your statistics here.");
         add("Nichts ausgewählt", "Nothing selected");
         add("Zufällig", "Shuffle");
