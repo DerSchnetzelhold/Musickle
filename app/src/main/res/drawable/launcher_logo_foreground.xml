@@ -1,5 +1,5 @@
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/launcher_logo"
+    android:drawable="@drawable/launcher_symbol"
     android:insetLeft="17dp"
     android:insetTop="17dp"
     android:insetRight="17dp"
