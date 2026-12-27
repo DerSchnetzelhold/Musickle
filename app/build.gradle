@@ -1,9 +1,9 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.example.sonora'
+    namespace 'com.example.musickle'
     compileSdk 34
     defaultConfig {
-        applicationId "com.example.sonora"
+        applicationId "com.example.musickle"
         minSdk 24
         targetSdk 34
         versionCode 1

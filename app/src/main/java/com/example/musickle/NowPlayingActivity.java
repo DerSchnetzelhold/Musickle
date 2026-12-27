@@ -1,4 +1,4 @@
-package com.example.sonora;
+package com.example.musickle;
 
 import android.Manifest;
 import android.annotation.SuppressLint;

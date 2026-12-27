@@ -1,4 +1,4 @@
-package com.example.sonora;
+package com.example.musickle;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;

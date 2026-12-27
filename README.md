@@ -77,8 +77,9 @@ The interface is available in **English and German**. English is the default; ch
 - Sync songs and playlists with a folder on any storage provider that Android's
   file picker offers (e.g. Google Drive)
 - Supported formats: `mp3`, `m4a`, `aac`, `flac`, `ogg`, `opus`, `wav`
-- Playlists are stored in a `playlists.json` and reference songs by file name,
-  so they work across devices
+- Playlists are stored in `playlists.json` with per-device state snapshots;
+  content-based song IDs distinguish duplicate file names, and deletion markers
+  propagate playlist and track removals across devices
 - Optional automatic sync when an internet connection becomes available
   (at most every 5 minutes)
 - Newly synced songs are highlighted with a **NEW** badge for one day
@@ -123,7 +124,7 @@ The interface is available in **English and German**. English is the default; ch
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/DerSchnetzelhold/Sonora.git
+   git clone https://github.com/DerSchnetzelhold/Musickle.git
    ```
 2. Open the project in Android Studio and let Gradle sync
 3. Press **Run ▶** to install it on a device or emulator
@@ -152,7 +153,7 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 
 ```
 app/src/main/
-├── java/com/example/sonora/
+├── java/com/example/musickle/
 │   ├── MainActivity.java        # Home, library, navigation and statistics
 │   ├── NowPlayingActivity.java  # Full-screen player (WebView bridge, audio analysis)
 │   ├── PlaybackService.java     # Background playback (Media3 MediaSessionService)
@@ -194,7 +195,7 @@ More details are in [`NOTICE.md`](NOTICE.md).
 
 Issues are welcome.
 
-1. Open an [issue](https://github.com/DerSchnetzelhold/Sonora/issues) to report a bug or suggest a feature
+1. Open an [issue](https://github.com/DerSchnetzelhold/Musickle/issues) to report a bug or suggest a feature
 
 ## License
 

@@ -1,4 +1,4 @@
-package com.example.sonora;
+package com.example.musickle;
 
 import android.content.ContentUris;
 import android.content.Context;

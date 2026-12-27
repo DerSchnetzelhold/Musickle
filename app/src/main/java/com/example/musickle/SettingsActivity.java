@@ -1,4 +1,4 @@
-package com.example.sonora;
+package com.example.musickle;
 
 import android.os.Bundle;
 import android.widget.CheckBox;
